@@ -20,5 +20,13 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Turns the menu pages (HTML) into PDF with Chromium – correct Gujarati / Hindi letters.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: caterers-gotenberg
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
 volumes:
   caterers-pgdata:

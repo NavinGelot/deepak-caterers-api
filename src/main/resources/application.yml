@@ -48,6 +48,11 @@ app:
     url: ${APP_TRANSLITERATION_URL:https://inputtools.google.com/request}
     timeout: 3s
 
+  # Menu PDF: Gotenberg (Chromium) prints the menu pages; see docker-compose.yml
+  pdf:
+    gotenberg-url: ${APP_GOTENBERG_URL:http://localhost:3000}
+    timeout: 30s
+
 springdoc:
   api-docs:
     path: /api/docs

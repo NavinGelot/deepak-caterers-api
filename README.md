@@ -14,11 +14,15 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 
 ## Run locally
 
-**1. Start the database** (needs Docker):
+**1. Start the database and the PDF service** (needs Docker):
 
 ```bash
 docker compose up -d
 ```
+
+This starts PostgreSQL and **Gotenberg** (port 3000), which prints the menu pages to PDF with
+Chromium so Gujarati and Hindi letters come out right. Without it everything works except
+"Download PDF" (it answers 503 `PDF_SERVICE_UNAVAILABLE`). Other address: `APP_GOTENBERG_URL`.
 
 No Docker? Install PostgreSQL 16 and create the database once:
 
@@ -58,6 +62,12 @@ It runs on http://localhost:8080 with the `dev` profile. On the very first start
 | `POST` | `/api/v1/auth/login` | public | `{ "username", "password" }` → `{ "token", "name", "expiresAt" }` · 401 on wrong details |
 | `GET` | `/api/v1/auth/me` | Bearer token | `{ "id", "username", "name" }` |
 | `GET` | `/api/actuator/health` | public | `{ "status": "UP" }` |
+
+| `POST` | `/api/v1/orders/{id}/pdf?lang=gu\|hi\|en` | Bearer token | the customer PDF (3 fixed pages + menu + 2 fixed pages), kept in the history |
+| `GET` | `/api/v1/orders/{id}/pdfs` | Bearer token | PDFs made for the order, newest first |
+| `GET` | `/api/v1/orders/{id}/pdfs/{pdfId}` | Bearer token | one of them again, exactly as it was |
+
+Full list: Swagger UI (dev).
 
 Errors are [problem+json](https://www.rfc-editor.org/rfc/rfc9457), e.g.
 `{ "status": 401, "title": "Unauthorized", "detail": "Invalid username or password" }`.

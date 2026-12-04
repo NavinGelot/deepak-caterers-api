@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  Menu pages of the PDF (the middle part). Spring Boot fills in MENU_DATA, Gotenberg (Chromium)
+  prints it. The script below lays the menu out on A4 pages: two columns per function, a category
+  that doesn't fit continues on the next page with its heading repeated, and a heading is never
+  left alone at the bottom of a page. When done it sets window.menuReady = true.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #231F20; }
+  body.gu { font-family: 'Hind Vadodara', 'Poppins', sans-serif; }
+  body.hi { font-family: 'Hind', 'Poppins', sans-serif; }
+  body.en { font-family: 'Poppins', sans-serif; }
+
+  .page {
+    position: relative; width: 210mm; height: 297mm; overflow: hidden; page-break-after: always;
+    background: radial-gradient(ellipse at 50% 38%, #ffffff 0%, #FAF5EF 45%, #F3E6DA 100%);
+  }
+  .page:last-child { page-break-after: auto; }
+  /* frame */
+  .band { position: absolute; left: 0; right: 0; top: 0; height: 7mm; background: #98191C; }
+  .scallops { position: absolute; left: 0; right: 0; top: 6.8mm; height: 5mm; display: block; }
+  .side { position: absolute; top: 7mm; bottom: 20mm; width: 0.9mm; background: #98191C; }
+  .side.l { left: 2.2mm; } .side.r { right: 2.2mm; }
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; height: 24mm; }
+  .footer svg { width: 100%; height: 100%; display: block; }
+
+  /* where the menu goes */
+  .content { position: absolute; top: 17mm; bottom: 27mm; left: 13mm; right: 13mm; overflow: hidden; }
+
+  .invocation { text-align: center; color: #ED1C24; font-weight: 700; font-size: 19pt; }
+  .party { margin: 1mm 8mm 0; padding-bottom: 0.5mm; border-bottom: 0.5mm solid #ED1C24; text-align: center;
+           color: #2E3092; font-weight: 700; font-size: 30pt; line-height: 1.25; }
+  .party .locality { font-size: 12pt; margin-left: 2mm; }
+  .venue { text-align: center; font-weight: 700; font-size: 15pt; color: #231F20; margin-top: 1.5mm; }
+
+  .fn { margin-top: 9mm; }
+  .fn.cont { margin-top: 0; }
+  .fn-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
+             color: #532E0E; font-weight: 700; font-size: 21pt; line-height: 1.3; }
+  .fn-head .title { text-decoration: underline; text-underline-offset: 1.2mm; text-decoration-thickness: 0.4mm; }
+  .fn-head .persons { white-space: nowrap; font-size: 16pt; padding-right: 8mm; }
+  .plain { margin-top: 2.5mm; display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; padding-left: 4mm; }
+  .plain.single { grid-template-columns: 1fr; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; margin-top: 1mm; }
+  .cat { color: #98191C; font-weight: 700; font-size: 24pt; line-height: 1.2; margin-top: 5mm;
+         display: flex; align-items: center; gap: 3mm; }
+  .cat .arrow { width: 13mm; height: 6.5mm; flex: none; }
+  .line { color: #2E3092; font-weight: 600; font-size: 16pt; line-height: 1.75; }
+  .cols .line { padding-left: 16mm; }
+  .empty { color: #8a7a6a; text-align: center; margin-top: 20mm; font-size: 12pt; }
+</style>
+</head>
+<body>
+<template id="frame">
+  <div class="band"></div>
+  <svg class="scallops" viewBox="0 0 210 5" preserveAspectRatio="none">
+    <defs><pattern id="sc" width="9.5" height="50" patternUnits="userSpaceOnUse" x="1.5">
+      <circle cx="4.75" cy="0" r="3.3" fill="#98191C"/></pattern></defs>
+    <rect width="210" height="5" fill="url(#sc)"/>
+  </svg>
+  <div class="side l"></div><div class="side r"></div>
+  <div class="footer">
+    <svg viewBox="0 0 210 24" preserveAspectRatio="none">
+      <path d="M0 10 Q105 -6 210 10 L210 24 L0 24 Z" fill="#D0992F"/>
+      <path d="M0 13.5 Q105 -1 210 13.5 L210 24 L0 24 Z" fill="#6F0E0F"/>
+    </svg>
+  </div>
+  <div class="content"></div>
+</template>
+<template id="arrow">
+  <svg class="arrow" viewBox="0 0 20 10"><path d="M0 3.2 H11 V0 L20 5 L11 10 V6.8 H0 Z" fill="#98191C"/></svg>
+</template>
+
+<script>
+const MENU = /*__MENU_DATA__*/null;
+
+function mk(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+let content = null;
+function newPage() {
+  const page = mk('section', 'page');
+  page.appendChild(document.getElementById('frame').content.cloneNode(true));
+  document.body.appendChild(page);
+  content = page.querySelector('.content');
+  return content;
+}
+const overflows = () => content.scrollHeight > content.clientHeight + 0.5;
+const isEmptyPage = () => content.childElementCount === 0;
+
+function catHeading(text) {
+  const h = mk('div', 'cat');
+  h.appendChild(document.getElementById('arrow').content.cloneNode(true));
+  h.appendChild(mk('span', null, text));
+  return h;
+}
+function fnHead(f) {
+  const h = mk('div', 'fn-head');
+  h.appendChild(mk('span', 'title', f.heading || ''));
+  h.appendChild(mk('span', 'persons', f.persons || ''));
+  return h;
+}
+
+/** Column contents as a queue: heading, line, line, heading, … */
+function queueOf(sections) {
+  const q = [];
+  for (const s of sections) {
+    q.push({ head: true, text: s.heading, section: s });
+    for (const l of s.lines) q.push({ head: false, text: l, section: s });
+  }
+  return q;
+}
+
+/** Tries to add el to parent; keeps it only if the page doesn't overflow. */
+function tryAdd(parent, el) {
+  parent.appendChild(el);
+  if (overflows()) { el.remove(); return false; }
+  return true;
+}
+
+function layoutFunction(f) {
+  let box = mk('div', 'fn');
+  box.appendChild(fnHead(f));
+  if (!tryAdd(content, box)) { newPage(); content.appendChild(box); }
+  let placedUnderHeader = false;
+
+  /** header would be alone at the bottom: move it to a new page */
+  const moveHeaderToNewPage = () => {
+    box.remove(); newPage(); content.appendChild(box);
+  };
+  /** continue this function on a new page (no header repeat) */
+  const continueOnNewPage = () => {
+    newPage(); box = mk('div', 'fn cont'); content.appendChild(box);
+  };
+
+  // dishes without heading: two short columns when there are several, like the sample
+  if (f.plain.length) {
+    const many = f.plain.length > 4;
+    let grid = mk('div', many ? 'plain' : 'plain single');
+    box.appendChild(grid);
+    const perCol = Math.ceil(f.plain.length / 2);
+    // fill column by column: reorder so CSS grid (row-wise) shows left column first
+    const ordered = [];
+    if (many) {
+      for (let r = 0; r < perCol; r++) {
+        ordered.push(f.plain[r]);
+        if (r + perCol < f.plain.length) ordered.push(f.plain[r + perCol]);
+      }
+    } else ordered.push(...f.plain);
+    // a short list (up to 8 dishes) is never split: if it doesn't fit, the function starts on a new page
+    if (f.plain.length <= 8) {
+      for (const text of ordered) grid.appendChild(mk('div', 'line', text));
+      if (overflows()) {
+        moveHeaderToNewPage();
+      }
+      placedUnderHeader = true;
+      ordered.length = 0;
+    }
+    for (const text of ordered) {
+      const el = mk('div', 'line', text);
+      if (tryAdd(grid, el)) { placedUnderHeader = true; continue; }
+      if (!placedUnderHeader) { moveHeaderToNewPage(); }
+      else { continueOnNewPage(); grid = mk('div', many ? 'plain' : 'plain single'); box.appendChild(grid); }
+      grid.appendChild(el);
+      placedUnderHeader = true;
+    }
+  }
+
+  // headed sections in two columns
+  const queues = [queueOf(f.columns[0]), queueOf(f.columns[1])];
+  while (queues[0].length || queues[1].length) {
+    const area = mk('div', 'cols');
+    const cols = [mk('div', 'col'), mk('div', 'col')];
+    cols.forEach((c) => area.appendChild(c));
+    box.appendChild(area);
+    const freshPage = !placedUnderHeader && box.parentElement && content.firstElementChild === box;
+    let placed = 0;
+
+    for (let c = 0; c < 2; c++) {
+      const q = queues[c];
+      const col = cols[c];
+      while (q.length) {
+        const item = q[0];
+        // a category continuing at the top of a column: repeat its heading
+        if (!item.head && col.childElementCount === 0) {
+          const h = catHeading(item.section.heading);
+          if (!tryAdd(col, h)) break;
+        }
+        const el = item.head ? catHeading(item.text) : mk('div', 'line', item.text);
+        if (!tryAdd(col, el)) {
+          if (!item.head && col.childElementCount === 1 && col.firstChild.classList.contains('cat')) col.firstChild.remove();
+          break;
+        }
+        // never leave a heading alone at the bottom: its first dish must fit too
+        if (item.head && q[1] && !q[1].head) {
+          const probe = mk('div', 'line', q[1].text);
+          if (!tryAdd(col, probe)) { el.remove(); break; }
+          probe.remove();
+        }
+        q.shift();
+        placed++;
+      }
+    }
+    if (!queues[0].length && !queues[1].length) break;
+
+    if (placed === 0) {
+      area.remove();
+      if (!placedUnderHeader) { moveHeaderToNewPage(); placedUnderHeader = true; continue; }
+      if (freshPage || isEmptyPage()) {
+        // nothing fits even on an empty page (very long line) – place one item anyway
+        const q = queues[0].length ? queues[0] : queues[1];
+        box.appendChild(mk('div', q[0].head ? 'cat' : 'line', q.shift().text));
+      }
+    }
+    placedUnderHeader = true;
+    continueOnNewPage();
+  }
+}
+
+function render() {
+  document.body.className = MENU.lang;
+  document.documentElement.lang = MENU.lang;
+  newPage();
+  if (MENU.invocation) content.appendChild(mk('div', 'invocation', MENU.invocation));
+  const party = mk('div', 'party', MENU.party.name);
+  if (MENU.party.locality) party.appendChild(mk('span', 'locality', MENU.party.locality));
+  content.appendChild(party);
+  if (MENU.party.venue) content.appendChild(mk('div', 'venue', MENU.party.venue));
+  for (const f of MENU.functions) layoutFunction(f);
+  // a page that only got an empty continuation box is dropped
+  for (const p of [...document.querySelectorAll('.page')]) {
+    const c = p.querySelector('.content');
+    if (![...c.querySelectorAll('.line, .cat, .fn-head, .party')].length) p.remove();
+  }
+  window.menuReady = true;
+}
+
+// load every embedded font first, so page breaks are measured with the real letters
+Promise.all([...document.fonts].map((f) => f.load().catch(() => null)))
+  .then(() => document.fonts.ready)
+  .then(render)
+  .catch((e) => { document.body.textContent = 'Layout failed: ' + e; window.menuReady = true; });
+</script>
+</body>
+</html>

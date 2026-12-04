@@ -22,4 +22,6 @@ public interface GeneratedPdfRepository extends JpaRepository<GeneratedPdf, Long
     List<Info> history(@Param("orderId") Long orderId);
 
     Optional<GeneratedPdf> findByIdAndOrderId(Long id, Long orderId);
+
+    boolean existsByFrontIdOrBackId(Long frontId, Long backId);
 }

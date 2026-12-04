@@ -58,6 +58,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return pd;
     }
 
+    /** Uploaded file bigger than spring.servlet.multipart.max-file-size. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            org.springframework.web.multipart.MaxUploadSizeExceededException ex, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "The file is too big (max 20 MB)");
+        pd.setProperty("code", "FILE_TOO_BIG");
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(pd);
+    }
+
     /** Body is not valid JSON or has a wrong type (e.g. text where a number is expected). */
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(

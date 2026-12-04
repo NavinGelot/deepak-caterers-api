@@ -41,6 +41,9 @@ public class ConstantPageSet {
     @Column(nullable = false)
     private byte[] content;
 
+    @Column(name = "size_bytes", nullable = false)
+    private int sizeBytes;
+
     @Column(nullable = false)
     private boolean active;
 
@@ -53,5 +56,6 @@ public class ConstantPageSet {
     @PrePersist
     void onCreate() {
         if (uploadedAt == null) uploadedAt = Instant.now();
+        if (content != null) sizeBytes = content.length;
     }
 }

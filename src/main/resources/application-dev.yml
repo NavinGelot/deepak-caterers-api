@@ -1,0 +1,19 @@
+# Local development defaults – matches docker-compose.yml. Never used on the server.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/caterers}
+    username: ${DB_USERNAME:caterers}
+    password: ${DB_PASSWORD:caterers}
+
+app:
+  jwt:
+    # Dev-only key (≥ 32 chars). Production must set APP_JWT_SECRET.
+    secret: ${APP_JWT_SECRET:dev-only-secret-do-not-use-in-production-0123456789}
+  bootstrap:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:admin123}
+    name: ${APP_ADMIN_NAME:Admin}
+
+logging:
+  level:
+    com.deepakcaterers: DEBUG

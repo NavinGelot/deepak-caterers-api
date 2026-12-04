@@ -1,0 +1,8 @@
+# Test profile: the datasource URL is supplied by PostgresTestSupport.
+app:
+  jwt:
+    secret: test-secret-key-for-unit-tests-only-0123456789abcdef
+  bootstrap:
+    username: Owner
+    password: owner-pass-123
+    name: Lalitbhai

@@ -1,0 +1,17 @@
+# Production (EC2). Every secret comes from the environment – no defaults, so a
+# missing value stops the app at startup instead of running insecurely.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

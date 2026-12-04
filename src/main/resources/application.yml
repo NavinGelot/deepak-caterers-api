@@ -1,0 +1,49 @@
+# Shared settings. Environment-specific values live in application-dev.yml / application-prod.yml.
+# Local runs use the "dev" profile by default; the server sets SPRING_PROFILES_ACTIVE=prod.
+spring:
+  application:
+    name: deepak-caterers-api
+  profiles:
+    default: dev
+  datasource:
+    hikari:
+      maximum-pool-size: 5          # 1–2 users; keeps memory low on t4g.small
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate            # schema is owned by Flyway migrations
+  mvc:
+    problemdetails:
+      enabled: true                 # errors as RFC 9457 JSON
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework   # behind Nginx / CloudFront
+
+management:
+  endpoints:
+    web:
+      base-path: /api/actuator
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  jwt:
+    issuer: deepak-caterers
+    expiry: ${APP_JWT_EXPIRY:12h}
+  # First login is created on startup only when the users table is empty.
+  bootstrap:
+    username: ${APP_ADMIN_USERNAME:}
+    password: ${APP_ADMIN_PASSWORD:}
+    name: ${APP_ADMIN_NAME:Admin}
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/swagger-ui.html

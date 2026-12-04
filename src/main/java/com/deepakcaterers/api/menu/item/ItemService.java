@@ -78,7 +78,7 @@ public class ItemService {
     public void delete(Long id) {
         Item item = find(id);
         if (usage.itemUsed(id)) {
-            throw ApiException.conflict("IN_USE", "This dish is used on orders – hide it instead of deleting");
+            throw ApiException.conflict("IN_USE", "This dish is used on orders or templates – hide it instead of deleting");
         }
         items.delete(item);
     }

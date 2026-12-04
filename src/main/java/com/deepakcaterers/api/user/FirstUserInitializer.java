@@ -32,7 +32,9 @@ class FirstUserInitializer implements ApplicationRunner {
             return;
         }
         String name = props.name() == null || props.name().isBlank() ? "Admin" : props.name();
-        users.save(new AppUser(props.username(), null, name, passwordEncoder.encode(props.password())));
+        AppUser first = new AppUser(props.username(), null, name, passwordEncoder.encode(props.password()));
+        first.setDeleteLocked(true); // the first account is protected so it can't be deleted by accident
+        users.save(first);
         log.info("Created first login '{}'.", AppUser.normalizeUsername(props.username()));
     }
 }

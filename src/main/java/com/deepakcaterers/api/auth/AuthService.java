@@ -30,7 +30,7 @@ public class AuthService {
         String hash = found.map(AppUser::getPasswordHash).orElse(dummyHash);
         boolean passwordOk = passwordEncoder.matches(request.password(), hash);
 
-        AppUser user = found.filter(u -> passwordOk && u.isActive())
+        AppUser user = found.filter(u -> passwordOk && u.canLogIn())
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
         return tokenService.issue(user);
     }
@@ -38,7 +38,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public MeResponse me(Long userId) {
         AppUser user = users.findById(userId)
-                .filter(AppUser::isActive)
+                .filter(AppUser::canLogIn)
                 .orElseThrow(() -> new BadCredentialsException("Account not found or disabled"));
         return new MeResponse(user.getId(), user.getUsername(), user.getDisplayName());
     }

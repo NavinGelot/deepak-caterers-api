@@ -6,3 +6,5 @@ app:
     username: Owner
     password: owner-pass-123
     name: Lalitbhai
+  transliteration:
+    enabled: false   # tests never call Google; TransliterationApiTest uses a stub

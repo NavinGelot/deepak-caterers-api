@@ -16,6 +16,7 @@ import com.deepakcaterers.api.order.OrderDtos.Names;
 import com.deepakcaterers.api.order.OrderDtos.OrderRequest;
 import com.deepakcaterers.api.order.OrderDtos.OrderResponse;
 import com.deepakcaterers.api.order.OrderDtos.OrderSummary;
+import com.deepakcaterers.api.order.OrderDtos.PartyText;
 import com.deepakcaterers.api.order.OrderDtos.SectionRequest;
 import com.deepakcaterers.api.order.OrderDtos.SectionResponse;
 import java.time.LocalDate;
@@ -103,7 +104,7 @@ public class OrderService {
     public OrderResponse duplicate(Long id, Long userId) {
         OrderResponse src = response(find(id));
         OrderRequest copy = new OrderRequest(src.partyName(), src.locality(), src.venue(), src.mobile(),
-                src.invocation(), src.notes(), null,
+                src.invocation(), src.notes(), src.gu(), src.hi(), null,
                 src.functions().stream().map(f -> new FunctionRequest(f.date(), f.timeOfDayId(), f.functionTypeId(),
                         f.customTitle(), f.persons(),
                         f.sections().stream().map(s -> new SectionRequest(s.categoryId(),
@@ -128,6 +129,14 @@ public class OrderService {
         order.setPartyName(req.partyName().trim());
         order.setLocality(blankToNull(req.locality()));
         order.setVenue(blankToNull(req.venue()));
+        PartyText gu = req.gu() == null ? new PartyText(null, null, null) : req.gu();
+        PartyText hi = req.hi() == null ? new PartyText(null, null, null) : req.hi();
+        order.setPartyNameGu(blankToNull(gu.partyName()));
+        order.setLocalityGu(blankToNull(gu.locality()));
+        order.setVenueGu(blankToNull(gu.venue()));
+        order.setPartyNameHi(blankToNull(hi.partyName()));
+        order.setLocalityHi(blankToNull(hi.locality()));
+        order.setVenueHi(blankToNull(hi.venue()));
         order.setMobile(blankToNull(req.mobile()));
         order.setInvocation(blankToNull(req.invocation()));
         order.setNotes(blankToNull(req.notes()));
@@ -195,7 +204,10 @@ public class OrderService {
 
     private static OrderResponse response(MenuOrder o) {
         return new OrderResponse(o.getId(), o.getOrderNo(), o.getPartyName(), o.getLocality(), o.getVenue(),
-                o.getMobile(), o.getInvocation(), o.getNotes(), o.getStatus(), o.getVersion(),
+                o.getMobile(), o.getInvocation(), o.getNotes(),
+                new PartyText(o.getPartyNameGu(), o.getLocalityGu(), o.getVenueGu()),
+                new PartyText(o.getPartyNameHi(), o.getLocalityHi(), o.getVenueHi()),
+                o.getStatus(), o.getVersion(),
                 o.getCreatedAt(), o.getUpdatedAt(),
                 o.getFunctions().stream().map(f -> new FunctionResponse(
                         f.getDate(), f.getTimeOfDayId(), Names.of(f.getTimeName()),
@@ -217,6 +229,8 @@ public class OrderService {
 
     private static boolean matches(MenuOrder o, String needle) {
         return contains(o.getPartyName(), needle) || contains(o.getLocality(), needle)
+                || contains(o.getPartyNameGu(), needle) || contains(o.getPartyNameHi(), needle)
+                || contains(o.getLocalityGu(), needle) || contains(o.getLocalityHi(), needle)
                 || contains(o.getMobile(), needle) || contains(o.getOrderNo(), needle);
     }
 

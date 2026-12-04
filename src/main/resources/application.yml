@@ -42,6 +42,12 @@ app:
     password: ${APP_ADMIN_PASSWORD:}
     name: ${APP_ADMIN_NAME:Admin}
 
+  # English → Gujarati / Hindi suggestions (see TransliterationProperties)
+  transliteration:
+    enabled: ${APP_TRANSLITERATION_ENABLED:true}
+    url: ${APP_TRANSLITERATION_URL:https://inputtools.google.com/request}
+    timeout: 3s
+
 springdoc:
   api-docs:
     path: /api/docs

@@ -197,6 +197,31 @@ class OrderApiTest extends PostgresTestSupport {
     }
 
     @Test
+    void partyNameLocalityAndVenueInGujaratiAndHindi() throws Exception {
+        String party = "Mewada " + unique();
+        String created = body(call(post("/api/v1/orders").content("""
+            {"partyName":"%s","locality":"Deesa","venue":"Rajpath Party Plot",
+             "gu":{"partyName":"મેવાડા લલિતભાઈ","locality":"ડીસા","venue":"રાજપથ પાર્ટી પ્લોટ"},
+             "hi":{"partyName":"मेवाड़ा ललितभाई","locality":"डीसा","venue":""},
+             "functions":[{"date":"2027-02-01","persons":50,"sections":[]}]}""".formatted(party)))
+                .andExpect(status().isCreated()));
+        assertThat((String) JsonPath.read(created, "$.gu.partyName")).isEqualTo("મેવાડા લલિતભાઈ");
+        assertThat((String) JsonPath.read(created, "$.gu.venue")).isEqualTo("રાજપથ પાર્ટી પ્લોટ");
+        assertThat((String) JsonPath.read(created, "$.hi.locality")).isEqualTo("डीसा");
+        assertThat((Object) JsonPath.read(created, "$.hi.venue")).isNull(); // blank → not set
+
+        String copy = body(call(post("/api/v1/orders/" + id(created) + "/duplicate")));
+        assertThat((String) JsonPath.read(copy, "$.hi.partyName")).isEqualTo("मेवाड़ा ललितभाई");
+
+        String found = body(call(get("/api/v1/orders").param("q", "મેવાડા લલિતભાઈ")));
+        assertThat(JsonPath.<List<String>>read(found, "$[*].partyName")).contains(party);
+
+        // an order saved without them (older screens) simply has none
+        String plain = body(call(post("/api/v1/orders").content(sampleOrder("Plain " + unique(), "", null))));
+        assertThat((Object) JsonPath.read(plain, "$.gu.partyName")).isNull();
+    }
+
+    @Test
     void validationAndUnknownIds() throws Exception {
         call(post("/api/v1/orders").content("""
             {"partyName":"","functions":[{"date":null,"persons":0,"sections":[]}]}"""))

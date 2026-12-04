@@ -45,6 +45,24 @@ public class MenuOrder {
     @Column(length = 250)
     private String venue;
 
+    @Column(name = "party_name_gu", length = 150)
+    private String partyNameGu;
+
+    @Column(name = "party_name_hi", length = 150)
+    private String partyNameHi;
+
+    @Column(name = "locality_gu", length = 150)
+    private String localityGu;
+
+    @Column(name = "locality_hi", length = 150)
+    private String localityHi;
+
+    @Column(name = "venue_gu", length = 250)
+    private String venueGu;
+
+    @Column(name = "venue_hi", length = 250)
+    private String venueHi;
+
     @Column(length = 15)
     private String mobile;
 

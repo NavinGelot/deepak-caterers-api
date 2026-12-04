@@ -30,9 +30,19 @@ public final class OrderDtos {
             @Pattern(regexp = "^$|^[0-9]{10}$", message = "10 digits") String mobile,
             @Size(max = 100) String invocation,
             @Size(max = 4000) String notes,
+            /* Gujarati / Hindi versions of party name, locality and venue (optional; PDF falls back to the typed text) */
+            @Valid PartyText gu,
+            @Valid PartyText hi,
             /* version the screen loaded; null when creating */
             Integer version,
             @NotNull @Size(max = 50) List<@Valid FunctionRequest> functions) {
+    }
+
+    /** Party name, locality and venue in one language. */
+    public record PartyText(
+            @Size(max = 150) String partyName,
+            @Size(max = 150) String locality,
+            @Size(max = 250) String venue) {
     }
 
     public record FunctionRequest(
@@ -79,7 +89,7 @@ public final class OrderDtos {
 
     public record OrderResponse(
             Long id, String orderNo, String partyName, String locality, String venue, String mobile,
-            String invocation, String notes, OrderStatus status, int version,
+            String invocation, String notes, PartyText gu, PartyText hi, OrderStatus status, int version,
             Instant createdAt, Instant updatedAt, List<FunctionResponse> functions) {
     }
 

@@ -23,7 +23,8 @@ public final class ItemDtos {
             @Size(max = 150) String nameEn,
             /* default category; null = none */
             Long categoryId,
-            boolean live,
+            /* missing = false */
+            Boolean live,
             /* null = keep current (or true for new) */
             Boolean active) {
     }

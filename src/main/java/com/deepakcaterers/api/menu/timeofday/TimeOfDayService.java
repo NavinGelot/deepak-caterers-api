@@ -1,17 +1,27 @@
 package com.deepakcaterers.api.menu.timeofday;
 
 import com.deepakcaterers.api.menu.lookup.LookupService;
+import com.deepakcaterers.api.order.MenuUsageRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class TimeOfDayService extends LookupService<TimeOfDay> {
 
-    public TimeOfDayService(TimeOfDayRepository repository) {
+    private final MenuUsageRepository usage;
+
+    public TimeOfDayService(TimeOfDayRepository repository, MenuUsageRepository usage) {
         super(repository);
+        this.usage = usage;
     }
 
     @Override
     protected TimeOfDay newEntity() {
         return new TimeOfDay();
+    }
+
+    /** Used on an order → can only be hidden. */
+    @Override
+    protected boolean isInUse(Long id) {
+        return usage.timeOfDayUsed(id);
     }
 }

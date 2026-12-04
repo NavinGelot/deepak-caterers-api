@@ -5,6 +5,7 @@ import com.deepakcaterers.api.menu.category.Category;
 import com.deepakcaterers.api.menu.category.CategoryRepository;
 import com.deepakcaterers.api.menu.item.ItemDtos.ItemRequest;
 import com.deepakcaterers.api.menu.item.ItemDtos.ItemResponse;
+import com.deepakcaterers.api.order.MenuUsageRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ public class ItemService {
 
     private final ItemRepository items;
     private final CategoryRepository categories;
+    private final MenuUsageRepository usage;
 
     /** What to show in the list. All filters are optional. */
     public record Filter(String q, Long categoryId, boolean uncategorized, boolean activeOnly) {
@@ -71,16 +73,20 @@ public class ItemService {
         return ItemResponse.of(item);
     }
 
-    /** Deletes the dish. Once orders exist, a dish used on an order can only be hidden. */
+    /** Deletes the dish – unless an order uses it; then it can only be hidden. */
     @Transactional
     public void delete(Long id) {
-        items.delete(find(id));
+        Item item = find(id);
+        if (usage.itemUsed(id)) {
+            throw ApiException.conflict("IN_USE", "This dish is used on orders – hide it instead of deleting");
+        }
+        items.delete(item);
     }
 
     private static void apply(Item item, ItemRequest req) {
         item.setNames(req.nameGu(), req.nameHi(), req.nameEn());
         item.setCategoryId(req.categoryId());
-        item.setLive(req.live());
+        item.setLive(Boolean.TRUE.equals(req.live()));
     }
 
     private void checkCategory(Long categoryId) {

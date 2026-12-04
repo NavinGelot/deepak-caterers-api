@@ -48,12 +48,17 @@ public class OrderService {
 
     // ---------------------------------------------------------------- read
 
-    /** Orders list, newest change first. {@code q} matches party, locality, mobile or order number. */
+    /**
+     * Orders list, newest change first. {@code q} matches party, locality, mobile or order number;
+     * {@code from} / {@code to} (both optional, inclusive) keep orders with any function in that range.
+     */
     @Transactional(readOnly = true)
-    public List<OrderSummary> list(String q, OrderStatus status) {
+    public List<OrderSummary> list(String q, OrderStatus status, LocalDate from, LocalDate to) {
         String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase();
         return orders.findAll().stream()
                 .filter(o -> status == null || o.getStatus() == status)
+                .filter(o -> (from == null && to == null) || o.getFunctions().stream().anyMatch(f ->
+                        (from == null || !f.getDate().isBefore(from)) && (to == null || !f.getDate().isAfter(to))))
                 .filter(o -> needle == null || matches(o, needle))
                 .sorted(Comparator.comparing(MenuOrder::getUpdatedAt).reversed())
                 .map(OrderService::summary)
@@ -126,6 +131,11 @@ public class OrderService {
 
     /** Copies the request onto the order, looking up (and copying) every name it needs. */
     private void apply(MenuOrder order, OrderRequest req) {
+        for (int i = 0; i < req.functions().size(); i++) {
+            if (req.functions().get(i).sections().stream().allMatch(sec -> sec.lines().isEmpty())) {
+                throw ApiException.badRequest("FUNCTION_NEEDS_DISH", "Function " + (i + 1) + " has no dishes");
+            }
+        }
         order.setPartyName(req.partyName().trim());
         order.setLocality(blankToNull(req.locality()));
         order.setVenue(blankToNull(req.venue()));

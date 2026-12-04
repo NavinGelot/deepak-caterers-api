@@ -166,6 +166,33 @@ class OrderApiTest extends PostgresTestSupport {
     }
 
     @Test
+    void listCanFilterByFunctionDates() throws Exception {
+        String party = "Dates " + unique();
+        String orderNo = JsonPath.read(body(call(post("/api/v1/orders").content(sampleOrder(party, "", null)))), "$.orderNo");
+        // the sample order's functions are on 2027-02-14
+        for (String[] range : new String[][] {{"2027-02-14", "2027-02-14"}, {"2027-02-01", null}, {null, "2027-02-20"}}) {
+            var req = get("/api/v1/orders").param("q", party);
+            if (range[0] != null) req.param("from", range[0]);
+            if (range[1] != null) req.param("to", range[1]);
+            assertThat(JsonPath.<List<String>>read(body(call(req)), "$[*].orderNo")).as(String.join("..", java.util.Arrays.asList(range))).containsExactly(orderNo);
+        }
+        for (String[] range : new String[][] {{"2027-02-15", "2027-03-01"}, {"2027-01-01", "2027-02-13"}}) {
+            String list = body(call(get("/api/v1/orders").param("q", party).param("from", range[0]).param("to", range[1])));
+            assertThat(JsonPath.<List<String>>read(list, "$[*].orderNo")).isEmpty();
+        }
+    }
+
+    @Test
+    void everyFunctionNeedsADish() throws Exception {
+        call(post("/api/v1/orders").content("""
+            {"partyName":"Empty fn","functions":[
+              {"date":"2027-02-01","persons":10,"sections":[{"categoryId":null,"lines":[{"itemId":%d}]}]},
+              {"date":"2027-02-02","persons":10,"sections":[{"categoryId":%d,"lines":[]}]}]}""".formatted(tea, sweet)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("FUNCTION_NEEDS_DISH"));
+    }
+
+    @Test
     void statusFlowAndDeleteRules() throws Exception {
         long id = id(body(call(post("/api/v1/orders").content(sampleOrder("Status " + unique(), "", null)))));
 
@@ -203,7 +230,7 @@ class OrderApiTest extends PostgresTestSupport {
             {"partyName":"%s","locality":"Deesa","venue":"Rajpath Party Plot",
              "gu":{"partyName":"મેવાડા લલિતભાઈ","locality":"ડીસા","venue":"રાજપથ પાર્ટી પ્લોટ"},
              "hi":{"partyName":"मेवाड़ा ललितभाई","locality":"डीसा","venue":""},
-             "functions":[{"date":"2027-02-01","persons":50,"sections":[]}]}""".formatted(party)))
+             "functions":[{"date":"2027-02-01","persons":50,"sections":[{"categoryId":null,"lines":[{"itemId":%d}]}]}]}""".formatted(party, tea)))
                 .andExpect(status().isCreated()));
         assertThat((String) JsonPath.read(created, "$.gu.partyName")).isEqualTo("મેવાડા લલિતભાઈ");
         assertThat((String) JsonPath.read(created, "$.gu.venue")).isEqualTo("રાજપથ પાર્ટી પ્લોટ");

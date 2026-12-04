@@ -5,6 +5,7 @@ import com.deepakcaterers.api.order.OrderDtos.OrderResponse;
 import com.deepakcaterers.api.order.OrderDtos.OrderSummary;
 import com.deepakcaterers.api.order.OrderDtos.StatusRequest;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,8 +31,10 @@ public class OrderController {
 
     @GetMapping
     public List<OrderSummary> list(@RequestParam(required = false) String q,
-                                   @RequestParam(required = false) OrderStatus status) {
-        return service.list(q, status);
+                                   @RequestParam(required = false) OrderStatus status,
+                                   @RequestParam(required = false) LocalDate from,
+                                   @RequestParam(required = false) LocalDate to) {
+        return service.list(q, status, from, to);
     }
 
     @GetMapping("/{id}")

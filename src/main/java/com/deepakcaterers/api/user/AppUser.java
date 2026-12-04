@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * A login account. There are no roles: every user has full access.
+ * A login account. There are no roles: every user has full access, including managing users.
  * Note: no @Data / @EqualsAndHashCode on entities – they break Hibernate proxies.
  */
 @Entity
@@ -44,6 +44,15 @@ public class AppUser {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** "Protected": cannot be deleted until this is switched off. */
+    @Setter
+    @Column(name = "delete_locked", nullable = false)
+    private boolean deleteLocked;
+
+    /** Set when soft-deleted; such a user can't log in and is hidden from lists. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -52,14 +61,43 @@ public class AppUser {
 
     public AppUser(String username, String mobile, String displayName, String passwordHash) {
         this.username = normalizeUsername(username);
-        this.mobile = mobile == null || mobile.isBlank() ? null : mobile.trim();
-        this.displayName = displayName;
+        this.mobile = normalizeMobile(mobile);
+        this.displayName = displayName.trim();
         this.passwordHash = passwordHash;
     }
 
     /** Usernames are case-insensitive: always stored and compared lower-case. */
     public static String normalizeUsername(String username) {
         return username == null ? null : username.trim().toLowerCase();
+    }
+
+    /** Blank mobile means "no mobile". */
+    public static String normalizeMobile(String mobile) {
+        return mobile == null || mobile.isBlank() ? null : mobile.trim();
+    }
+
+    public void updateDetails(String displayName, String username, String mobile) {
+        this.displayName = displayName.trim();
+        this.username = normalizeUsername(username);
+        this.mobile = normalizeMobile(mobile);
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void markDeleted(Instant when) {
+        this.deletedAt = when;
+        this.active = false;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
+    /** Can log in and use the API. */
+    public boolean canLogIn() {
+        return active && !isDeleted();
     }
 
     @PrePersist

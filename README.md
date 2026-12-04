@@ -10,6 +10,7 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 | Database | PostgreSQL 16 (Flyway migrations) |
 | Auth | Username **or** mobile + password → JWT (HS256). No roles. |
 | Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
+| Boilerplate | Lombok (`@Getter`, `@RequiredArgsConstructor`, `@Slf4j`; no `@Data` on entities) |
 
 ## Run locally
 
@@ -38,6 +39,9 @@ It runs on http://localhost:8080 with the `dev` profile. On the very first start
 
 **3. Connect the React app:** in `caterers-web/.env.development` set `VITE_MOCK_AUTH=false`, then
 `npm run dev`. Vite forwards `/api` to `localhost:8080`, so no CORS setup is needed.
+
+**IDE:** IntelliJ IDEA supports Lombok out of the box. If you see red errors on getters, enable
+*Settings → Build → Compiler → Annotation Processors → Enable annotation processing*.
 
 ## Useful URLs (dev)
 

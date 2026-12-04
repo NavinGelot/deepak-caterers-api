@@ -9,10 +9,19 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-/** A login account. There are no roles: every user has full access. */
+/**
+ * A login account. There are no roles: every user has full access.
+ * Note: no @Data / @EqualsAndHashCode on entities – they break Hibernate proxies.
+ */
 @Entity
 @Table(name = "app_user")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // for JPA
 public class AppUser {
 
     @Id
@@ -31,6 +40,7 @@ public class AppUser {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
+    @Setter
     @Column(nullable = false)
     private boolean active = true;
 
@@ -39,10 +49,6 @@ public class AppUser {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
-
-    protected AppUser() {
-        // for JPA
-    }
 
     public AppUser(String username, String mobile, String displayName, String passwordHash) {
         this.username = normalizeUsername(username);
@@ -66,14 +72,4 @@ public class AppUser {
     void onUpdate() {
         updatedAt = Instant.now();
     }
-
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public String getMobile() { return mobile; }
-    public String getDisplayName() { return displayName; }
-    public String getPasswordHash() { return passwordHash; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
 }

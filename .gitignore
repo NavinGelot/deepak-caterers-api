@@ -1,10 +1,12 @@
 # Build
-target/
-!.mvn/wrapper/maven-wrapper.jar
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
 
 # IDE
 .idea/
 *.iml
+out/
 .vscode/
 *.swp
 .DS_Store

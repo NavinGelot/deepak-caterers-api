@@ -1,0 +1,8 @@
+pluginManagement {
+    repositories {
+        mavenCentral()          // Spring Boot & dependency-management plugins are published here
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'deepak-caterers-api'

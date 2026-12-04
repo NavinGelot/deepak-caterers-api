@@ -9,7 +9,7 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 | Spring Boot | 4.2 |
 | Database | PostgreSQL 16 (Flyway migrations) |
 | Auth | Username **or** mobile + password → JWT (HS256). No roles. |
-| Build | Maven (wrapper included – no Maven install needed) |
+| Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
 
 ## Run locally
 
@@ -28,7 +28,7 @@ sudo -u postgres psql -c "create user caterers password 'caterers';" -c "create 
 **2. Start the API:**
 
 ```bash
-./mvnw spring-boot:run
+./gradlew bootRun
 ```
 
 It runs on http://localhost:8080 with the `dev` profile. On the very first start it creates a login:
@@ -61,14 +61,21 @@ Errors are [problem+json](https://www.rfc-editor.org/rfc/rfc9457), e.g.
 ## Tests
 
 ```bash
-./mvnw test
+./gradlew test
 ```
 
 Tests use a **real PostgreSQL 16** that starts automatically (embedded, no Docker needed; the
 binaries are downloaded once). To use an existing database instead:
 
 ```bash
-TEST_DB_URL=jdbc:postgresql://localhost:5432/caterers_test TEST_DB_USERNAME=caterers TEST_DB_PASSWORD=caterers ./mvnw test
+TEST_DB_URL=jdbc:postgresql://localhost:5432/caterers_test TEST_DB_USERNAME=caterers TEST_DB_PASSWORD=caterers ./gradlew test
+```
+
+## Build the server jar
+
+```bash
+./gradlew build          # runs the tests too
+# -> build/libs/deepak-caterers-api-0.1.0-SNAPSHOT.jar
 ```
 
 ## Configuration

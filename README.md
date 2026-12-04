@@ -1,0 +1,105 @@
+# Deepak Caterers – API
+
+Spring Boot backend for the Deepak Caterers menu / PDF / inventory app.
+The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/caterers-web).
+
+| | |
+|---|---|
+| Java | 21 |
+| Spring Boot | 4.2 |
+| Database | PostgreSQL 16 (Flyway migrations) |
+| Auth | Username **or** mobile + password → JWT (HS256). No roles. |
+| Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
+| Boilerplate | Lombok (`@Getter`, `@RequiredArgsConstructor`, `@Slf4j`; no `@Data` on entities) |
+
+## Run locally
+
+**1. Start the database** (needs Docker):
+
+```bash
+docker compose up -d
+```
+
+No Docker? Install PostgreSQL 16 and create the database once:
+
+```bash
+sudo -u postgres psql -c "create user caterers password 'caterers';" -c "create database caterers owner caterers;"
+```
+
+**2. Start the API:**
+
+```bash
+./gradlew bootRun
+```
+
+It runs on http://localhost:8080 with the `dev` profile. On the very first start it creates a login:
+
+- username: `admin`
+- password: `admin123`
+
+**3. Connect the React app:** in `caterers-web/.env.development` set `VITE_MOCK_AUTH=false`, then
+`npm run dev`. Vite forwards `/api` to `localhost:8080`, so no CORS setup is needed.
+
+**IDE:** IntelliJ IDEA supports Lombok out of the box. If you see red errors on getters, enable
+*Settings → Build → Compiler → Annotation Processors → Enable annotation processing*.
+
+## Useful URLs (dev)
+
+| What | URL |
+|---|---|
+| Health | http://localhost:8080/api/actuator/health |
+| Swagger UI | http://localhost:8080/api/swagger-ui.html |
+| OpenAPI JSON | http://localhost:8080/api/docs |
+
+## API so far
+
+| Method | Path | Auth | Body / result |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/login` | public | `{ "username", "password" }` → `{ "token", "name", "expiresAt" }` · 401 on wrong details |
+| `GET` | `/api/v1/auth/me` | Bearer token | `{ "id", "username", "name" }` |
+| `GET` | `/api/actuator/health` | public | `{ "status": "UP" }` |
+
+Errors are [problem+json](https://www.rfc-editor.org/rfc/rfc9457), e.g.
+`{ "status": 401, "title": "Unauthorized", "detail": "Invalid username or password" }`.
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+Tests use a **real PostgreSQL 16** that starts automatically (embedded, no Docker needed; the
+binaries are downloaded once). To use an existing database instead:
+
+```bash
+TEST_DB_URL=jdbc:postgresql://localhost:5432/caterers_test TEST_DB_USERNAME=caterers TEST_DB_PASSWORD=caterers ./gradlew test
+```
+
+## Build the server jar
+
+```bash
+./gradlew build          # runs the tests too
+# -> build/libs/deepak-caterers-api-0.1.0-SNAPSHOT.jar
+```
+
+## Configuration
+
+| Profile | Used when | Secrets |
+|---|---|---|
+| `dev` (default) | your laptop | safe built-in defaults |
+| `prod` | EC2 (`SPRING_PROFILES_ACTIVE=prod`) | **all from environment**, app refuses to start if any is missing |
+
+Production variables are listed in [`.env.example`](.env.example).
+
+## Project layout
+
+```
+src/main/java/com/deepakcaterers/api/
+  auth/     login, JWT issuing, /me
+  user/     AppUser entity, repository, first-user creation
+  config/   security (JWT), properties
+  common/   error handling
+src/main/resources/
+  application.yml, application-dev.yml, application-prod.yml
+  db/migration/   Flyway SQL (V1__..., V2__...)
+```

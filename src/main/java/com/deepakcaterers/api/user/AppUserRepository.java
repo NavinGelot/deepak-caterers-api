@@ -1,0 +1,13 @@
+package com.deepakcaterers.api.user;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface AppUserRepository extends JpaRepository<AppUser, Long> {
+
+    /** Login accepts either the username (case-insensitive) or the mobile number. */
+    @Query("select u from AppUser u where u.username = lower(trim(:login)) or u.mobile = trim(:login)")
+    Optional<AppUser> findByLogin(@Param("login") String login);
+}

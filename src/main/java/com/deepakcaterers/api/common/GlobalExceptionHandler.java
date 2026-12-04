@@ -41,6 +41,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return pd;
     }
 
+    /** The PDF printing service (Gotenberg) is down or not reachable. */
+    @ExceptionHandler(com.deepakcaterers.api.pdf.HtmlToPdf.PdfServiceUnavailable.class)
+    ProblemDetail pdfServiceDown(RuntimeException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "The PDF service is not available right now – try again in a minute");
+        pd.setProperty("code", "PDF_SERVICE_UNAVAILABLE");
+        return pd;
+    }
+
     /** Safety net for a unique index hit by two requests at the same moment. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail dataIntegrity(DataIntegrityViolationException ex) {

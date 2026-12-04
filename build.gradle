@@ -57,6 +57,9 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
 
+    // PDF: joins the fixed front/back pages with the generated menu pages
+    implementation 'org.apache.pdfbox:pdfbox:3.0.6'
+
     // Ops
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 

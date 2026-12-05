@@ -12,7 +12,7 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 | Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
 | Boilerplate | Lombok (`@Getter`, `@RequiredArgsConstructor`, `@Slf4j`; no `@Data` on entities) |
 
-Project status and next steps: [docs/CHECKLIST.md](docs/CHECKLIST.md).
+Project status and next steps: [docs/CHECKLIST.md](docs/CHECKLIST.md). How things are built: [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
 
 ## Run locally
 
@@ -107,11 +107,14 @@ Production variables are listed in [`.env.example`](.env.example).
 
 ```
 src/main/java/com/deepakcaterers/api/
-  auth/     login, JWT issuing, /me
-  user/     AppUser entity, repository, first-user creation
-  config/   security (JWT), properties
-  common/   error handling
+  auth/ user/ config/ common/      login, users, security, errors
+  menu/                            categories, dishes, function types, times of day
+  order/ template/                 orders (menus) and menu templates
+  pdf/                             menu PDF, constant pages, kitchen sheet, purchase list
+  inventory/ recipe/ requirement/  raw materials, recipes, quantity & cost calculation
+  report/ transliteration/         dashboard numbers, English → Gujarati/Hindi
 src/main/resources/
-  application.yml, application-dev.yml, application-prod.yml
-  db/migration/   Flyway SQL (V1__..., V2__...)
+  application*.yml, db/migration/ (Flyway V1…V12), pdf/ (HTML templates, fonts, constant pages)
 ```
+
+Details per feature: [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).

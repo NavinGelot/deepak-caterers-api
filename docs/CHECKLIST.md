@@ -3,7 +3,7 @@
 Last updated: 05-12-2026
 
 Repos: `deepak-caterers-api` (Spring Boot) · `caterers-web` (React)
-Full requirements: project doc *Deepak_Caterers_Requirements.md* (v1.9)
+Full requirements: project doc *Deepak_Caterers_Requirements.md* · How it is built: [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md)
 
 ## Chunks
 

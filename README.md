@@ -12,6 +12,8 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 | Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
 | Boilerplate | Lombok (`@Getter`, `@RequiredArgsConstructor`, `@Slf4j`; no `@Data` on entities) |
 
+Project status and next steps: [docs/CHECKLIST.md](docs/CHECKLIST.md).
+
 ## Run locally
 
 **1. Start the database and the PDF service** (needs Docker):

@@ -148,6 +148,26 @@ class RequirementApiTest extends PostgresTestSupport {
                 .contains("Kitchen sheet", "250 Persons", "15.2 kg", "500 g", "1 tin", "no recipe");
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void purchaseListWithAndWithoutPrices() throws Exception {
+        when(htmlToPdf.print(any())).thenReturn(blankPdf());
+        call(get("/api/v1/orders/" + orderId + "/purchase-list")).andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("Purchase_Calc_Test_14-02-2027_gu.pdf")));
+        ArgumentCaptor<Map<String, byte[]>> files = ArgumentCaptor.forClass(Map.class);
+        Mockito.verify(htmlToPdf).print(files.capture());
+        String html = new String(files.getValue().get("index.html"), StandardCharsets.UTF_8);
+        assertThat(html).contains("ખરીદી યાદી", "14-02-2027 – 01-04-2027 · 350 માણસો", "21.28 કિલો", "10.5 કિલો", "1 ડબ્બો",
+                "₹ 1,824", "₹ 6,300", "₹ 8,138", "₹ 100 / કિલો", "\"prices\":true");
+
+        Mockito.reset(htmlToPdf);
+        when(htmlToPdf.print(any())).thenReturn(blankPdf());
+        call(get("/api/v1/orders/" + orderId + "/purchase-list").param("prices", "false").param("lang", "en")).andExpect(status().isOk());
+        Mockito.verify(htmlToPdf).print(files.capture());
+        html = new String(files.getValue().get("index.html"), StandardCharsets.UTF_8);
+        assertThat(html).contains("Purchase list", "21.28 kg", "1 tin", "\"prices\":false").doesNotContain("₹ 1,824", "₹ 8,138");
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private long product(String gu, String en, long unit, Long pack, String size, String rate, String from) throws Exception {

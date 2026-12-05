@@ -23,31 +23,40 @@ class MenuPagesRenderer {
 
     private final HtmlToPdf htmlToPdf;
     private volatile Map<String, byte[]> assets;
-    private volatile String template;
+    private final Map<String, String> templates = new java.util.concurrent.ConcurrentHashMap<>();
 
     byte[] render(MenuPrint menu) {
+        return render("menu.html", menu);
+    }
+
+    /** Fills /pdf/{template} with {@code data} (as JSON) and prints it with the embedded fonts. */
+    byte[] render(String template, Object data) {
         Map<String, byte[]> files = new LinkedHashMap<>(assets());
-        // "</" inside the data must not close the <script>
-        String data = JSON.writeValueAsString(menu).replace("</", "<\\/");
-        files.put("index.html", template().replace(PLACEHOLDER, data).getBytes(StandardCharsets.UTF_8));
+        files.put("index.html", html(template, data).getBytes(StandardCharsets.UTF_8));
         return htmlToPdf.print(files);
     }
 
     /** Package-private for tests: the HTML that would be printed. */
     String html(MenuPrint menu) {
-        return template().replace(PLACEHOLDER, JSON.writeValueAsString(menu).replace("</", "<\\/"));
+        return html("menu.html", menu);
     }
 
-    private String template() {
-        if (template == null) {
-            try (InputStream in = getClass().getResourceAsStream("/pdf/menu.html")) {
-                template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    String html(String template, Object data) {
+        // "</" inside the data must not close the <script>
+        return template(template).replace(PLACEHOLDER, JSON.writeValueAsString(data).replace("</", "<\\/"));
+    }
+
+    private String template(String name) {
+        return templates.computeIfAbsent(name, n -> {
+            String t;
+            try (InputStream in = getClass().getResourceAsStream("/pdf/" + n)) {
+                t = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-            if (!template.contains(PLACEHOLDER)) throw new IllegalStateException("menu.html has no data placeholder");
-        }
-        return template;
+            if (!t.contains(PLACEHOLDER)) throw new IllegalStateException(n + " has no data placeholder");
+            return t;
+        });
     }
 
     /** fonts.css + font files, sent along with the page. */

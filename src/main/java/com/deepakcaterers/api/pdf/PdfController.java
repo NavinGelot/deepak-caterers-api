@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * POST /api/v1/orders/{id}/pdf?lang=gu   make a new PDF of the saved order (kept in the history)
  * GET  /api/v1/orders/{id}/pdfs          PDFs made for this order, newest first
  * GET  /api/v1/orders/{id}/pdfs/{pdfId}  download one of them again, exactly as it was
+ * GET  /api/v1/orders/{id}/kitchen-sheet?lang=gu  kitchen sheet (not kept)
  */
 @RestController
 @RequestMapping("/api/v1/orders/{orderId}")
@@ -27,6 +28,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class PdfController {
 
     private final PdfService service;
+    private final KitchenSheetService kitchen;
+
+    /** Kitchen sheet PDF (dishes + raw materials per function, total). Not kept. */
+    @GetMapping("/kitchen-sheet")
+    public ResponseEntity<byte[]> kitchenSheet(@PathVariable Long orderId, @RequestParam(defaultValue = "gu") String lang) {
+        KitchenSheetService.File f = kitchen.make(orderId, PdfLanguage.of(lang));
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(f.fileName(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition")
+                .body(f.content());
+    }
 
     @PostMapping("/pdf")
     public ResponseEntity<byte[]> generate(@PathVariable Long orderId, @RequestParam String lang,

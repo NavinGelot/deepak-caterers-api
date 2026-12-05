@@ -110,11 +110,11 @@ public class KitchenSheetService {
                 req.totalPersons() + " " + lang.persons, WORDS.get(lang), functions, total, missing ? MISSING.get(lang) : null);
     }
 
-    private static String name(Material m, PdfLanguage lang) {
+    static String name(Material m, PdfLanguage lang) {
         return lang.pick(new Names(m.nameGu(), m.nameHi(), m.nameEn()));
     }
 
-    private static String unitName(Unit u, PdfLanguage lang) {
+    static String unitName(Unit u, PdfLanguage lang) {
         return u == null ? "" : lang.pick(new Names(u.getNameGu(), u.getNameHi(), u.getNameEn()));
     }
 

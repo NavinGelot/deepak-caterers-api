@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  Purchase list: every raw material the order needs with quantity, packs and supplier, grouped by
+  material group; with prices optionally (rate, cost, total). Sets window.menuReady when done.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #231F20; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.gu { font-family: 'Hind Vadodara', 'Poppins', sans-serif; }
+  body.hi { font-family: 'Hind', 'Poppins', sans-serif; }
+  body.en { font-family: 'Poppins', sans-serif; }
+  header { border-bottom: 0.6mm solid #98191C; padding-bottom: 2mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; }
+  header h1 { margin: 0; font-size: 18pt; color: #98191C; line-height: 1.2; }
+  header .sub { font-size: 10pt; color: #555; }
+  header .right { text-align: right; font-size: 9pt; color: #555; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 9pt; color: #555; border-bottom: 0.3mm solid #999; padding: 1mm 1.5mm; }
+  td { border-bottom: 0.2mm solid #ddd; padding: 1.2mm 1.5mm; vertical-align: top; }
+  .r { text-align: right; white-space: nowrap; }
+  td.q { font-weight: 700; }
+  td.sup { font-size: 9.5pt; color: #444; }
+  td.tick { width: 8mm; border-left: 0.2mm solid #ddd; }
+  tr { break-inside: avoid; }
+  .group td { background: #FAF5EF; font-weight: 700; color: #532E0E; border-bottom: 0.3mm solid #c9b7a5; padding-top: 2mm; }
+  tfoot td { border-top: 0.5mm solid #98191C; border-bottom: none; font-weight: 700; font-size: 12pt; padding-top: 2mm; }
+  .warn { margin-top: 3mm; font-size: 9pt; color: #a15c00; }
+</style>
+</head>
+<body>
+<script>
+const LIST = /*__MENU_DATA__*/null;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function render() {
+  document.body.className = LIST.lang;
+  document.documentElement.lang = LIST.lang;
+  const h = el('header');
+  const left = el('div');
+  left.append(el('h1', null, LIST.title), el('div', 'sub', LIST.party), el('div', 'sub', LIST.summary));
+  const right = el('div', 'right');
+  right.append(el('div', null, LIST.orderNo), el('div', null, LIST.printed));
+  h.append(left, right);
+  document.body.append(h);
+
+  const w = LIST.words;
+  const cols = LIST.prices ? 8 : 6;
+  const t = el('table');
+  const head = el('tr');
+  head.append(el('th', null, '#'), el('th', null, w.rawMaterial), el('th', 'r', w.qty), el('th', 'r', w.packs), el('th', null, w.supplier));
+  if (LIST.prices) head.append(el('th', 'r', w.rate), el('th', 'r', w.cost));
+  head.append(el('th', null, '✓'));
+  const thead = el('thead'); thead.append(head); t.append(thead);
+  const body = el('tbody');
+  let n = 0;
+  for (const r of LIST.rows) {
+    if (r.group != null) {
+      const g = el('tr', 'group'); const c = el('td', null, r.group); c.colSpan = cols; g.append(c); body.append(g);
+      continue;
+    }
+    const tr = el('tr');
+    tr.append(el('td', null, String(++n)), el('td', null, r.name), el('td', 'r q', r.qty), el('td', 'r', r.packs || ''), el('td', 'sup', r.supplier || ''));
+    if (LIST.prices) tr.append(el('td', 'r', r.rate || '—'), el('td', 'r', r.cost || '—'));
+    tr.append(el('td', 'tick'));
+    body.append(tr);
+  }
+  t.append(body);
+  if (LIST.prices) {
+    const f = el('tfoot'); const tr = el('tr');
+    const label = el('td', null, w.total); label.colSpan = cols - 2;
+    tr.append(label, el('td', 'r', LIST.totalCost), el('td'));
+    f.append(tr); t.append(f);
+  }
+  document.body.append(t);
+  for (const note of LIST.notes) document.body.append(el('div', 'warn', note));
+  window.menuReady = true;
+}
+
+Promise.all([...document.fonts].map((f) => f.load().catch(() => null)))
+  .then(() => document.fonts.ready)
+  .then(render)
+  .catch((e) => { document.body.textContent = 'Layout failed: ' + e; window.menuReady = true; });
+</script>
+</body>
+</html>

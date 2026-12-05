@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * GET  /api/v1/orders/{id}/pdfs          PDFs made for this order, newest first
  * GET  /api/v1/orders/{id}/pdfs/{pdfId}  download one of them again, exactly as it was
  * GET  /api/v1/orders/{id}/kitchen-sheet?lang=gu  kitchen sheet (not kept)
+ * GET  /api/v1/orders/{id}/purchase-list?lang=gu&prices=true  purchase list (not kept)
  */
 @RestController
 @RequestMapping("/api/v1/orders/{orderId}")
@@ -29,6 +30,20 @@ public class PdfController {
 
     private final PdfService service;
     private final KitchenSheetService kitchen;
+    private final PurchaseListService purchase;
+
+    /** Purchase list PDF (raw materials of the whole order, grouped), with or without prices. Not kept. */
+    @GetMapping("/purchase-list")
+    public ResponseEntity<byte[]> purchaseList(@PathVariable Long orderId, @RequestParam(defaultValue = "gu") String lang,
+                                               @RequestParam(defaultValue = "true") boolean prices) {
+        PurchaseListService.File f = purchase.make(orderId, PdfLanguage.of(lang), prices);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(f.fileName(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition")
+                .body(f.content());
+    }
 
     /** Kitchen sheet PDF (dishes + raw materials per function, total). Not kept. */
     @GetMapping("/kitchen-sheet")

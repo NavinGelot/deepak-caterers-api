@@ -13,4 +13,7 @@ public interface ProductRateRepository extends JpaRepository<ProductRate, Long> 
             Long productId, java.time.LocalDate date);
 
     Optional<ProductRate> findFirstByProductIdOrderByEffectiveFromDescIdDesc(Long productId);
+
+    /** The first rate ever entered – used for dates before it. */
+    Optional<ProductRate> findFirstByProductIdOrderByEffectiveFromAscIdAsc(Long productId);
 }

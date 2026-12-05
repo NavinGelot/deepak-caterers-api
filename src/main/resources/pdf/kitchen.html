@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+  Kitchen sheet: per function the dishes (with the recipe's kitchen notes) and the raw materials
+  with quantities, then the total for the order grouped by material group. No prices.
+  Spring Boot fills in the data; Gotenberg prints it. Sets window.menuReady when done.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #231F20; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.gu { font-family: 'Hind Vadodara', 'Poppins', sans-serif; }
+  body.hi { font-family: 'Hind', 'Poppins', sans-serif; }
+  body.en { font-family: 'Poppins', sans-serif; }
+  header { border-bottom: 0.6mm solid #98191C; padding-bottom: 2mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; }
+  header h1 { margin: 0; font-size: 18pt; color: #98191C; line-height: 1.2; }
+  header .sub { font-size: 10pt; color: #555; }
+  header .right { text-align: right; font-size: 9pt; color: #555; white-space: nowrap; }
+  section.fn { margin-bottom: 6mm; break-inside: avoid-page; }
+  .fn-head { display: flex; justify-content: space-between; gap: 4mm; background: #F3E6DA; padding: 1.5mm 3mm; border-left: 1.5mm solid #98191C; font-weight: 700; font-size: 13pt; color: #532E0E; }
+  .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6mm; margin-top: 2mm; }
+  h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; color: #98191C; margin: 0 0 1mm; }
+  ol { margin: 0; padding-left: 6mm; }
+  ol li { margin: 0.4mm 0; font-weight: 600; }
+  ol li .note { display: block; font-weight: 400; font-size: 9pt; color: #555; }
+  ol li.missing { color: #a15c00; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 9pt; color: #555; border-bottom: 0.3mm solid #999; padding: 1mm 1.5mm; }
+  td { border-bottom: 0.2mm solid #ddd; padding: 1.1mm 1.5mm; vertical-align: top; }
+  td.q, th.q { text-align: right; white-space: nowrap; font-weight: 700; }
+  td.tick { width: 8mm; border-left: 0.2mm solid #ddd; }
+  tr { break-inside: avoid; }
+  .empty { color: #777; font-style: italic; }
+  .total { break-before: page; }
+  .group td { background: #FAF5EF; font-weight: 700; color: #532E0E; border-bottom: 0.3mm solid #c9b7a5; padding-top: 2mm; }
+  .warn { margin-top: 2mm; font-size: 9pt; color: #a15c00; }
+</style>
+</head>
+<body>
+<script>
+const SHEET = /*__MENU_DATA__*/null;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function materialsTable(rows, withPacks) {
+  const t = el('table');
+  const head = el('tr');
+  head.append(el('th', null, '#'), el('th', null, SHEET.words.rawMaterial), el('th', 'q', SHEET.words.qty));
+  if (withPacks) head.append(el('th', 'q', SHEET.words.packs));
+  head.append(el('th', null, '✓'));
+  const thead = el('thead'); thead.append(head); t.append(thead);
+  const body = el('tbody');
+  let n = 0;
+  for (const r of rows) {
+    if (r.group != null) {
+      const g = el('tr', 'group'); const c = el('td', null, r.group); c.colSpan = withPacks ? 5 : 4; g.append(c); body.append(g);
+      continue;
+    }
+    const tr = el('tr');
+    tr.append(el('td', null, String(++n)), el('td', null, r.name), el('td', 'q', r.qty));
+    if (withPacks) tr.append(el('td', 'q', r.packs || ''));
+    tr.append(el('td', 'tick'));
+    body.append(tr);
+  }
+  t.append(body);
+  return t;
+}
+
+function render() {
+  document.body.className = SHEET.lang;
+  document.documentElement.lang = SHEET.lang;
+  const h = el('header');
+  const left = el('div');
+  left.append(el('h1', null, SHEET.title), el('div', 'sub', SHEET.party));
+  const right = el('div', 'right');
+  right.append(el('div', null, SHEET.orderNo), el('div', null, SHEET.printed));
+  h.append(left, right);
+  document.body.append(h);
+
+  for (const f of SHEET.functions) {
+    const s = el('section', 'fn');
+    const head = el('div', 'fn-head');
+    head.append(el('span', null, f.heading), el('span', null, f.persons));
+    s.append(head);
+    const cols = el('div', 'cols');
+    const a = el('div'); a.append(el('h2', null, SHEET.words.dishes));
+    const ol = el('ol');
+    for (const d of f.dishes) {
+      const li = el('li', d.missing ? 'missing' : null, d.name + (d.missing ? ' – ' + SHEET.words.noRecipe : ''));
+      if (d.note) li.append(el('span', 'note', d.note));
+      ol.append(li);
+    }
+    a.append(ol);
+    const b = el('div'); b.append(el('h2', null, SHEET.words.rawMaterials));
+    if (f.materials.length) b.append(materialsTable(f.materials, false));
+    else b.append(el('div', 'empty', SHEET.words.none));
+    cols.append(a, b);
+    s.append(cols);
+    document.body.append(s);
+  }
+
+  if (SHEET.functions.length > 1 && SHEET.total.length) {
+    const t = el('section', 'total');
+    const head = el('div', 'fn-head');
+    head.append(el('span', null, SHEET.words.totalTitle), el('span', null, SHEET.totalPersons));
+    t.append(head, el('div', null, ''));
+    t.lastChild.style.height = '2mm';
+    t.append(materialsTable(SHEET.total, true));
+    document.body.append(t);
+  }
+  if (SHEET.missingNote) document.body.append(el('div', 'warn', SHEET.missingNote));
+  window.menuReady = true;
+}
+
+Promise.all([...document.fonts].map((f) => f.load().catch(() => null)))
+  .then(() => document.fonts.ready)
+  .then(render)
+  .catch((e) => { document.body.textContent = 'Layout failed: ' + e; window.menuReady = true; });
+</script>
+</body>
+</html>

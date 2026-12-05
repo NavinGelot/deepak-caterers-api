@@ -12,7 +12,7 @@ public enum PdfLanguage {
     public final String code;
     /** printed before the date: "તા.14-02-2027" */
     final String datePrefix;
-    final String persons;
+    public final String persons;
     final String live;
     /** the standard invocation line in this language */
     final String invocation;
@@ -31,7 +31,7 @@ public enum PdfLanguage {
     }
 
     /** Name in this language; Gujarati when the translation is missing. */
-    String pick(Names n) {
+    public String pick(Names n) {
         if (n == null) return "";
         String v = switch (this) {
             case GU -> n.gu();

@@ -50,12 +50,17 @@ public record MenuPrint(String lang, String invocation, Party party, List<Fn> fu
         return new MenuPrint(lang.code, inv, party, functions);
     }
 
-    private static Fn function(FunctionResponse f, PdfLanguage lang) {
+    /** "તા.14-02-2027 બપોરે જમણવાર" – date, time and occasion (or own heading) in the language. */
+    public static String heading(FunctionResponse f, PdfLanguage lang) {
         String date = f.date() == null ? "" : lang.datePrefix + f.date().format(DATE);
         String title = f.customTitle() != null && !f.customTitle().isBlank() ? f.customTitle().trim()
                 : f.typeName() == null ? "" : lang.pick(f.typeName());
         String time = f.timeName() == null ? "" : lang.pick(f.timeName());
-        String heading = Stream.of(date, time, title).filter(s -> !s.isBlank()).collect(Collectors.joining(" "));
+        return Stream.of(date, time, title).filter(s -> !s.isBlank()).collect(Collectors.joining(" "));
+    }
+
+    private static Fn function(FunctionResponse f, PdfLanguage lang) {
+        String heading = heading(f, lang);
 
         List<String> plain = new ArrayList<>();
         List<Section> headed = new ArrayList<>();

@@ -49,7 +49,7 @@ Status of chunks: [CHECKLIST.md](CHECKLIST.md). Requirements: project doc *Deepa
 
 - Login: `POST /api/v1/auth/login` (username **or** mobile + password) → JWT; `GET /auth/me`, `PUT /auth/me/password`.
 - `FirstUserInitializer` creates the first user from `app.bootstrap.*` when the table is empty.
-- Profiles: `dev` (safe defaults), `prod` (all secrets from environment, see `.env.example`).
+- Profiles: `dev` (safe defaults), `prod` (all secrets from environment, see `deploy/.env.example`).
 - Web: `AuthContext`, `RequireAuth`, `tokenStore`; `TopBar` with language switcher and Menu Builder ↔ Admin switch.
 - Colours are Tailwind role tokens (`brand`, `brand-strong`, `brand-soft`, `surface`, `page`, `label`, `muted`, …); Admin layout swaps them to navy.
 - Fonts: Hind Vadodara (gu), Hind (hi), Poppins (en).
@@ -119,8 +119,30 @@ Status of chunks: [CHECKLIST.md](CHECKLIST.md). Requirements: project doc *Deepa
   - Cancelled orders never counted. `BAD_YEAR` outside 2000–2100.
 - Web: `builder/ReportsPage.tsx` (tab "Reports"), no chart library – bars are plain divs.
 
-## Chunk 8 – Go-live (planned)
+## Chunk 8 – Go-live (in progress)
 
-- Target (requirements §6.3): React on S3 + CloudFront; one EC2 (t4g.small, Mumbai) running Spring Boot + PostgreSQL + Gotenberg; CloudFront `/api/*` → EC2; Cloudflare DNS; nightly `pg_dump` to S3.
-- Option 2 adds night stop/start (EventBridge Scheduler, Asia/Kolkata) and a boot script that updates the Cloudflare `origin` record (no Elastic IP); UI shows "Service available 7 AM – 11 PM" when the API is unreachable.
-- Waiting for client answer: [Hosting_Proposal_GU.md](Hosting_Proposal_GU.md).
+The plan changed from requirements §6.3 (S3 + CloudFront) to a cheaper, simpler one:
+
+| URL | Serves | Hosted on |
+|---|---|---|
+| `https://deepakcaterers.site` (+ `www`) | React | Cloudflare Workers Static Assets (`caterers-web/wrangler.jsonc`) |
+| `https://api.deepakcaterers.site/api/...` | Spring Boot | EC2 t3.small (x86), Ubuntu, Docker Compose |
+
+- Domain bought at Spaceship, DNS on Cloudflare. `api` = CNAME → `deepak-caterers.duckdns.org` (DNS only); the server
+  updates DuckDNS itself because its IP changes on every start (no Elastic IP).
+- Server is stopped 11 PM – 7 AM IST by EventBridge Scheduler. Containers have `restart: unless-stopped`.
+- `deploy/docker-compose.yml`: `caddy` (80/443, automatic Let's Encrypt), `backend` (GHCR image), `db` (PostgreSQL 16, volume
+  `pgdata`), `gotenberg`. Only Caddy has ports. Secrets in `~/caterers/.env` on the server.
+- **Different domains → CORS**: `app.cors.allowed-origins` (`APP_CORS_ALLOWED_ORIGINS`), exposes `Content-Disposition` so
+  downloads keep their file name (`CorsTest`). Web uses `VITE_API_URL` from `.env.production`.
+- **GitHub Actions**:
+  - API (`.github/workflows/deploy.yml`, push to `main`): gradle build + tests on GitHub → image
+    `ghcr.io/navingelot/deepak-caterers-api:<sha>` + `latest` → SSH → `docker compose pull/up` → wait for `/api/actuator/health`.
+    The server logs in to GHCR with the run's own short-lived token. Secrets: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`,
+    `SSH_KNOWN_HOSTS`. Fails with a clear message when the server is off at night.
+  - Web (`caterers-web/.github/workflows/deploy.yml`, push to `master`): eslint, build, `wrangler deploy`.
+    Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+- At night the site loads but the API doesn't answer; login shows "server works 7 AM – 11 PM" (`errors.NETWORK`).
+- Step-by-step setup: [deploy/README.md](../deploy/README.md).
+- Later: daily `pg_dump` (cron, during server hours) → `rclone` to Google Drive. The AWS Free plan ends after 6 months – move to
+  the Paid plan (or export data) before then.

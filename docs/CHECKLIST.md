@@ -27,22 +27,28 @@ Full requirements: project doc *Deepak_Caterers_Requirements.md* · How it is bu
 
 ## Chunk 8 – Go-live
 
-Waiting for the client (see [Hosting_Proposal_GU.md](Hosting_Proposal_GU.md)):
+Decided: domain **deepakcaterers.site**, server off 11 PM – 7 AM. Website on Cloudflare, API on EC2 with Docker.
+Setup guide: [deploy/README.md](../deploy/README.md).
 
-- [ ] Hosting: Option 1 (24 hours) or Option 2 (off 11 PM – 7 AM, recommended)
-- [ ] Domain: deepakcaterers.site or deepak-caterers.live
-- [ ] New AWS account (email, mobile, card)
+Done by the owner:
+- [x] AWS account, EC2 t3.small (Mumbai) with Docker, 2 GB swap, key-only SSH
+- [x] Domain bought, DNS on Cloudflare, `api` → DuckDNS name updated by the server
+- [x] Night stop / morning start schedules (to verify)
 
-Then:
+In code (PRs):
+- [x] Docker image + compose (Caddy HTTPS, API, PostgreSQL, Gotenberg)
+- [x] GitHub Actions: API → GHCR → EC2; website → Cloudflare
+- [x] CORS for the separate API domain; night message on login
 
-- [ ] Buy domain, DNS on Cloudflare
-- [ ] EC2 (Mumbai): Spring Boot + PostgreSQL + Gotenberg
-- [ ] React on S3 + CloudFront, HTTPS certificate, `/api` routed to EC2
-- [ ] Nightly database backup to S3
-- [ ] Night stop / morning start + "Service available 7 AM – 11 PM" message (Option 2 only)
-- [ ] Budget alert on AWS
-- [ ] Real data check with the client (UAT), fix issues
-- [ ] Short user guide in Gujarati
+Still to do:
+- [ ] Security group: 22, 80, 443 only
+- [ ] Deploy SSH key, GitHub secrets, `~/caterers/.env` on the server
+- [ ] Cloudflare API token + account ID in the web repo secrets
+- [ ] First deploy of both, log in on https://deepakcaterers.site
+- [ ] Stop/start test: IP updates, site works again after 7 AM
+- [ ] Budget alert; check Free vs Paid plan (Free closes after 6 months)
+- [ ] Daily database backup (pg_dump → Google Drive)
+- [ ] Real data check with the client, then the short Gujarati user guide
 
 ## Ideas for later (not planned)
 

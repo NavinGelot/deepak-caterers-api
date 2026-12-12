@@ -1,0 +1,119 @@
+# Push to main → test, build the Docker image (GHCR), deploy to EC2.
+# The server is OFF from 11 PM to 7 AM IST: a deploy at night fails – re-run it after 7 AM.
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  API_URL: https://api.deepakcaterers.site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.img.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and build jar
+        run: ./gradlew build --no-daemon
+
+      - name: Image name
+        id: img
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "image=$repo:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "latest=$repo:latest" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.img.outputs.image }}
+            ${{ steps.img.outputs.latest }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CFG
+          Host server
+            HostName ${{ secrets.SSH_HOST }}
+            User ${{ secrets.SSH_USER }}
+            IdentityFile ~/.ssh/deploy_key
+            ConnectTimeout 20
+          CFG
+
+      - name: Check server is on
+        run: |
+          ssh server true || {
+            echo "::error::Server not reachable. It is off from 11 PM to 7 AM IST – re-run this workflow after 7 AM."
+            exit 1
+          }
+
+      - name: Copy compose files
+        run: |
+          ssh server 'mkdir -p ~/caterers'
+          scp deploy/docker-compose.yml deploy/Caddyfile server:caterers/
+
+      - name: Pull and start
+        env:
+          IMAGE: ${{ needs.build.outputs.image }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh server 'test -f ~/caterers/.env' || {
+            echo "::error::~/caterers/.env is missing on the server (see deploy/README.md)"; exit 1; }
+          # short-lived token, only for this pull; sent on stdin so it never shows in a command line
+          echo "$TOKEN" | ssh server "docker login ghcr.io -u ${{ github.actor }} --password-stdin >/dev/null"
+          ssh server "cd ~/caterers && echo 'API_IMAGE=$IMAGE' > image.env \
+            && docker compose --env-file .env --env-file image.env pull \
+            && docker logout ghcr.io >/dev/null \
+            && docker compose --env-file .env --env-file image.env up -d --remove-orphans \
+            && docker image prune -f >/dev/null"
+
+      - name: Wait until the API answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "$API_URL/api/actuator/health" | grep -q '"UP"'; then echo "API is up"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::API did not become healthy"
+          ssh server 'cd ~/caterers && docker compose ps && docker compose logs --tail=80 backend'
+          exit 1

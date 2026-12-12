@@ -65,7 +65,9 @@ GitHub → Actions → **Deploy API** → Run workflow. The first start creates 
 ## Daily backup to Google Drive
 
 `backup.sh` (copied to `~/caterers` by every deploy) dumps the whole database (orders, recipes, saved PDFs,
-constant pages) and uploads it to Google Drive → `DeepakCaterers/backups`. Keeps 30 days on Drive, 7 on the server.
+constant pages) and uploads it to Google Drive → `DeepakCaterers/backups/caterers_latest.dump`. **Only that one file
+is kept on Drive** and it is replaced every night, so Drive does not grow. The server keeps the last 7 dated copies
+in `~/caterers/backups` in case an older day is needed.
 Runs at **10:00 PM IST**, before the 11 PM shutdown.
 
 ### One-time setup
@@ -100,7 +102,7 @@ Runs at **10:00 PM IST**, before the 11 PM shutdown.
    Check later with `tail ~/caterers/backups/backup.log`.
 
 ### Restore (only when needed)
-Download a `.dump` from Drive (or use one in `~/caterers/backups`), then on the server:
+Use `caterers_latest.dump` from Drive, or an older dated copy from `~/caterers/backups`, then on the server:
 ```bash
 cd ~/caterers
 docker compose stop backend

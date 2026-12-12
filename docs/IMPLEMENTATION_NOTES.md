@@ -145,5 +145,5 @@ The plan changed from requirements §6.3 (S3 + CloudFront) to a cheaper, simpler
 - At night the site loads but the API doesn't answer; login shows "server works 7 AM – 11 PM" (`errors.NETWORK`).
 - Step-by-step setup: [deploy/README.md](../deploy/README.md).
 - Backup: `deploy/backup.sh` (cron 16:30 UTC = 10 PM IST) → `pg_dump -Fc` → `rclone` to `gdrive:DeepakCaterers/backups`
-  (scope `drive.file`), keeps 30 days on Drive, 7 locally. Restore with `pg_restore --clean --if-exists` (deploy/README.md). The AWS Free plan ends after 6 months – move to
+  (scope `drive.file`): one file `caterers_latest.dump` on Drive (upload as `.new`, then swap), 7 dated copies locally. Restore with `pg_restore --clean --if-exists` (deploy/README.md). The AWS Free plan ends after 6 months – move to
   the Paid plan (or export data) before then.

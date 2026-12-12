@@ -47,7 +47,8 @@ Still to do:
 - [ ] Stop/start test: IP updates, site works again after 7 AM
 - [ ] Budget alert; check Free vs Paid plan (Free closes after 6 months)
 - [x] First deploy of website and API (12-Dec-2026), tested
-- [ ] Daily database backup → Google Drive: script ready (`deploy/backup.sh`), set up rclone + cron on the server
+- [x] Daily database backup → Google Drive (one file, replaced nightly); rclone set up
+- [ ] Backup cron on the server (16:30 UTC = 10 PM IST)
 - [ ] Real data check with the client, then the short Gujarati user guide
 
 ## Ideas for later (not planned)

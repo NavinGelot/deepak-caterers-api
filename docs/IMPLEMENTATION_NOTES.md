@@ -1,7 +1,7 @@
 # Implementation Notes
 
 How things are built and why, per chunk. Read this before changing code in a new thread.
-Status of chunks: [CHECKLIST.md](CHECKLIST.md). Requirements: project doc *Deepak_Caterers_Requirements.md*.
+Status of chunks: [CHECKLIST.md](CHECKLIST.md). Live setup: [OPERATIONS.md](OPERATIONS.md). Requirements: project doc *Deepak_Caterers_Requirements.md*.
 
 ---
 
@@ -119,7 +119,9 @@ Status of chunks: [CHECKLIST.md](CHECKLIST.md). Requirements: project doc *Deepa
   - Cancelled orders never counted. `BAD_YEAR` outside 2000–2100.
 - Web: `builder/ReportsPage.tsx` (tab "Reports"), no chart library – bars are plain divs.
 
-## Chunk 8 – Go-live (in progress)
+## Chunk 8 – Go-live (live since 12-12-2026)
+
+Running system, server, DNS, backups, costs and known problems: **[OPERATIONS.md](OPERATIONS.md)**. Summary of the code side:
 
 The plan changed from requirements §6.3 (S3 + CloudFront) to a cheaper, simpler one:
 

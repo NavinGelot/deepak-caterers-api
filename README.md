@@ -12,7 +12,7 @@ The React frontend lives in [`caterers-web`](https://github.com/NavinGelot/cater
 | Build | Gradle 8.14 (wrapper included – no Gradle install needed) |
 | Boilerplate | Lombok (`@Getter`, `@RequiredArgsConstructor`, `@Slf4j`; no `@Data` on entities) |
 
-Project status and next steps: [docs/CHECKLIST.md](docs/CHECKLIST.md). How things are built: [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
+Project status and next steps: [docs/CHECKLIST.md](docs/CHECKLIST.md). Live setup (server, deploys, backup): [docs/OPERATIONS.md](docs/OPERATIONS.md). How things are built: [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
 
 ## Run locally
 

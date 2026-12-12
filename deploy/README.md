@@ -1,5 +1,7 @@
 # Deploy (EC2 + GitHub Actions)
 
+Setup steps. For how the live system runs (server, DNS, costs, known problems) see [docs/OPERATIONS.md](../docs/OPERATIONS.md).
+
 A push to `main` runs `.github/workflows/deploy.yml`:
 1. GitHub runs all tests and builds the jar, then a Docker image → `ghcr.io/navingelot/deepak-caterers-api` (tags `latest` and the commit).
 2. It copies `docker-compose.yml` + `Caddyfile` to `~/caterers` on the server, pulls the image and restarts.

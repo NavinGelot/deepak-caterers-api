@@ -99,9 +99,11 @@ TEST_DB_URL=jdbc:postgresql://localhost:5432/caterers_test TEST_DB_USERNAME=cate
 | Profile | Used when | Secrets |
 |---|---|---|
 | `dev` (default) | your laptop | safe built-in defaults |
-| `prod` | EC2 (`SPRING_PROFILES_ACTIVE=prod`) | **all from environment**, app refuses to start if any is missing |
+| `prod` | EC2 Docker (`SPRING_PROFILES_ACTIVE=prod`) | **all from environment**, app refuses to start if any is missing |
 
-Production variables are listed in [`.env.example`](.env.example).
+Production runs in Docker on EC2 and deploys on every push to `main`: see [deploy/README.md](deploy/README.md).
+Production variables are listed in [`deploy/.env.example`](deploy/.env.example).
+`APP_CORS_ALLOWED_ORIGINS` lists the website(s) allowed to call the API (the site is on Cloudflare, the API on `api.` – different domains).
 
 ## Project layout
 

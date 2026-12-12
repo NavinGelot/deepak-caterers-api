@@ -1,0 +1,66 @@
+# Production on EC2 (~/caterers). Started by GitHub Actions: docker compose pull && docker compose up -d
+# Secrets live in ~/caterers/.env (never in git) – see deploy/.env.example.
+services:
+  # HTTPS for api.<domain>: gets and renews the Let's Encrypt certificate by itself.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data          # certificates – keep, or Let's Encrypt limits may hit
+      - caddy-config:/config
+    depends_on:
+      - backend
+
+  backend:
+    image: ${API_IMAGE:-ghcr.io/navingelot/deepak-caterers-api:latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/caterers
+      DB_USERNAME: caterers
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_JWT_SECRET: ${APP_JWT_SECRET}
+      APP_JWT_EXPIRY: ${APP_JWT_EXPIRY:-12h}
+      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      APP_ADMIN_NAME: ${APP_ADMIN_NAME:-Admin}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS}
+      APP_GOTENBERG_URL: http://gotenberg:3000
+      JAVA_TOOL_OPTIONS: -Xmx512m -XX:+UseSerialGC
+      TZ: Asia/Kolkata
+    depends_on:
+      db:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: caterers
+      POSTGRES_USER: caterers
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U caterers -d caterers"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Chromium that prints the menu pages to PDF (correct Gujarati / Hindi letters). Internal only.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy-data:
+  caddy-config:

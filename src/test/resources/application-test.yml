@@ -8,3 +8,5 @@ app:
     name: Lalitbhai
   transliteration:
     enabled: false   # tests never call Google; TransliterationApiTest uses a stub
+  cors:
+    allowed-origins: https://menu.example.test

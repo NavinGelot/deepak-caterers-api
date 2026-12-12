@@ -1,9 +1,15 @@
 # Deepak Caterers – Project Checklist
 
-Last updated: 05-12-2026
+Last updated: 12-12-2026
 
 Repos: `deepak-caterers-api` (Spring Boot) · `caterers-web` (React)
-Full requirements: project doc *Deepak_Caterers_Requirements.md* · How it is built: [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md)
+Full requirements: project doc *Deepak_Caterers_Requirements.md*
+
+**New thread? Read in this order:**
+1. this checklist – status and what's left
+2. [OPERATIONS.md](OPERATIONS.md) – live setup: server, DNS, deploys, backup, costs, fixes
+3. [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md) – how the code is built, per chunk
+4. [../deploy/README.md](../deploy/README.md) – step-by-step server setup
 
 ## Chunks
 
@@ -16,7 +22,7 @@ Full requirements: project doc *Deepak_Caterers_Requirements.md* · How it is bu
 | 5 | Raw materials, recipes & calculator – units, groups, suppliers, rates, cost per plate, kitchen sheet | ✅ Done |
 | 6 | Purchase list PDF (with / without prices) – **stock keeping dropped** | ✅ Done |
 | 7 | Reports – next 7/30 days, upcoming functions, month by month, most-ordered dishes | ✅ Done |
-| 8 | Go-live on AWS | ⏳ Next |
+| 8 | Go-live – website on Cloudflare, API on AWS EC2, auto-deploy, daily backup | 🟢 Live 12-12-2026, finishing |
 
 ## Decisions
 
@@ -27,28 +33,25 @@ Full requirements: project doc *Deepak_Caterers_Requirements.md* · How it is bu
 
 ## Chunk 8 – Go-live
 
-Decided: domain **deepakcaterers.site**, server off 11 PM – 7 AM. Website on Cloudflare, API on EC2 with Docker.
-Setup guide: [deploy/README.md](../deploy/README.md).
+Live since 12-12-2026: https://deepakcaterers.site (API: https://api.deepakcaterers.site). Details: [OPERATIONS.md](OPERATIONS.md).
 
-Done by the owner:
-- [x] AWS account, EC2 t3.small (Mumbai) with Docker, 2 GB swap, key-only SSH
-- [x] Domain bought, DNS on Cloudflare, `api` → DuckDNS name updated by the server
-- [x] Night stop / morning start schedules (to verify)
-
-In code (PRs):
+Done:
+- [x] Domain deepakcaterers.site (Spaceship), DNS on Cloudflare
+- [x] AWS account (Free plan, $120 credits), EC2 t3.small Mumbai, Docker, swap, key-only SSH
+- [x] Night stop 11 PM / start 7 AM (EventBridge), DuckDNS for the changing IP
 - [x] Docker image + compose (Caddy HTTPS, API, PostgreSQL, Gotenberg)
-- [x] GitHub Actions: API → GHCR → EC2; website → Cloudflare
-- [x] CORS for the separate API domain; night message on login
+- [x] GitHub Actions: API → GHCR → EC2; website → Cloudflare; secrets set
+- [x] CORS for the API domain; night message on login
+- [x] First deploy of both, tested by the owner
+- [x] Daily backup 10 PM IST → Google Drive (1 file) + 2 copies on the server, cron set, tested
+- [x] Action versions updated (no deprecation warnings)
 
 Still to do:
-- [ ] Security group: 22, 80, 443 only
-- [x] Deploy SSH key, GitHub secrets, `~/caterers/.env` on the server
-- [x] Cloudflare API token + account ID in the web repo secrets
-- [ ] Stop/start test: IP updates, site works again after 7 AM
-- [ ] Budget alert; check Free vs Paid plan (Free closes after 6 months)
-- [x] First deploy of website and API (12-Dec-2026), tested
-- [x] Daily database backup → Google Drive (one file, replaced nightly); rclone set up
-- [x] Backup cron on the server (16:30 UTC = 10 PM IST)
+- [ ] Security group: confirm only 22, 80, 443 open
+- [ ] EC2 credit specification → Standard (no "Unlimited" extra charges)
+- [ ] AWS budget alert ($20/month, email at 80 %)
+- [ ] Stop/start test: after 7 AM the site and login work (IP updated)
+- [ ] Before ~June 2027: Free plan account closes after 6 months → upgrade to Paid plan or move
 - [ ] Real data check with the client, then the short Gujarati user guide
 
 ## Ideas for later (not planned)

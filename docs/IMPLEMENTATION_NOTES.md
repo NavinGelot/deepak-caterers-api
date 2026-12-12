@@ -144,5 +144,6 @@ The plan changed from requirements §6.3 (S3 + CloudFront) to a cheaper, simpler
     Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 - At night the site loads but the API doesn't answer; login shows "server works 7 AM – 11 PM" (`errors.NETWORK`).
 - Step-by-step setup: [deploy/README.md](../deploy/README.md).
-- Later: daily `pg_dump` (cron, during server hours) → `rclone` to Google Drive. The AWS Free plan ends after 6 months – move to
+- Backup: `deploy/backup.sh` (cron 16:30 UTC = 10 PM IST) → `pg_dump -Fc` → `rclone` to `gdrive:DeepakCaterers/backups`
+  (scope `drive.file`), keeps 30 days on Drive, 7 locally. Restore with `pg_restore --clean --if-exists` (deploy/README.md). The AWS Free plan ends after 6 months – move to
   the Paid plan (or export data) before then.

@@ -62,6 +62,53 @@ The DuckDNS cron on the server must also run at boot: `@reboot sleep 30 && ~/duc
 ### 7. First deploy
 GitHub → Actions → **Deploy API** → Run workflow. The first start creates the login from `APP_ADMIN_*`.
 
+## Daily backup to Google Drive
+
+`backup.sh` (copied to `~/caterers` by every deploy) dumps the whole database (orders, recipes, saved PDFs,
+constant pages) and uploads it to Google Drive → `DeepakCaterers/backups`. Keeps 30 days on Drive, 7 on the server.
+Runs at **10:00 PM IST**, before the 11 PM shutdown.
+
+### One-time setup
+1. **Install rclone** on the server and on your laptop (the laptop is only needed once, to sign in to Google):
+   ```bash
+   sudo apt install -y rclone
+   ```
+2. **On the server**, create the Google Drive connection:
+   ```bash
+   ssh deepak
+   rclone config
+   ```
+   Answer: `n` (new remote) → name **`gdrive`** → storage **`drive`** → client_id / client_secret: Enter (empty) →
+   scope: **`drive.file`** (only files rclone creates; it can't see the rest of your Drive) →
+   service_account_file: Enter → advanced config: `n` → **use web browser / auto config: `n`** (the server has no browser).
+   It prints a command like `rclone authorize "drive" "eyJ..."`.
+3. **On your laptop**, run that exact command. A browser opens: sign in to the Google account that should keep the backups
+   and allow access. The laptop prints a token – copy it and paste it into the server at `config_token>`.
+   Then: shared drive `n` → keep this remote `y` → quit `q`.
+4. **Test** (on the server):
+   ```bash
+   ~/caterers/backup.sh            # prints "backup ok: caterers_….dump"
+   rclone ls gdrive:DeepakCaterers/backups
+   ```
+   You should also see the file in Google Drive → DeepakCaterers → backups.
+5. **Schedule it daily.** The server clock is UTC, so 10:00 PM IST = 16:30 UTC:
+   ```bash
+   crontab -e
+   # add this line:
+   30 16 * * * $HOME/caterers/backup.sh >> $HOME/caterers/backups/backup.log 2>&1
+   ```
+   Check later with `tail ~/caterers/backups/backup.log`.
+
+### Restore (only when needed)
+Download a `.dump` from Drive (or use one in `~/caterers/backups`), then on the server:
+```bash
+cd ~/caterers
+docker compose stop backend
+docker compose exec -T db pg_restore -U caterers -d caterers --clean --if-exists < backups/caterers_YYYY-MM-DD_HHMM.dump
+docker compose start backend
+```
+This replaces **all** current data with the backup.
+
 ## Everyday commands (on the server)
 ```bash
 cd ~/caterers

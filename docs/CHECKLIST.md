@@ -44,10 +44,10 @@ Still to do:
 - [ ] Security group: 22, 80, 443 only
 - [ ] Deploy SSH key, GitHub secrets, `~/caterers/.env` on the server
 - [ ] Cloudflare API token + account ID in the web repo secrets
-- [ ] First deploy of both, log in on https://deepakcaterers.site
 - [ ] Stop/start test: IP updates, site works again after 7 AM
 - [ ] Budget alert; check Free vs Paid plan (Free closes after 6 months)
-- [ ] Daily database backup (pg_dump → Google Drive)
+- [x] First deploy of website and API (12-Dec-2026), tested
+- [ ] Daily database backup → Google Drive: script ready (`deploy/backup.sh`), set up rclone + cron on the server
 - [ ] Real data check with the client, then the short Gujarati user guide
 
 ## Ideas for later (not planned)

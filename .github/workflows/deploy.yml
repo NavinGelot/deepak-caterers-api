@@ -91,7 +91,8 @@ jobs:
       - name: Copy compose files
         run: |
           ssh server 'mkdir -p ~/caterers'
-          scp deploy/docker-compose.yml deploy/Caddyfile server:caterers/
+          scp deploy/docker-compose.yml deploy/Caddyfile deploy/backup.sh server:caterers/
+          ssh server 'chmod +x ~/caterers/backup.sh'
 
       - name: Pull and start
         env:

@@ -42,13 +42,13 @@ In code (PRs):
 
 Still to do:
 - [ ] Security group: 22, 80, 443 only
-- [ ] Deploy SSH key, GitHub secrets, `~/caterers/.env` on the server
-- [ ] Cloudflare API token + account ID in the web repo secrets
+- [x] Deploy SSH key, GitHub secrets, `~/caterers/.env` on the server
+- [x] Cloudflare API token + account ID in the web repo secrets
 - [ ] Stop/start test: IP updates, site works again after 7 AM
 - [ ] Budget alert; check Free vs Paid plan (Free closes after 6 months)
 - [x] First deploy of website and API (12-Dec-2026), tested
 - [x] Daily database backup → Google Drive (one file, replaced nightly); rclone set up
-- [ ] Backup cron on the server (16:30 UTC = 10 PM IST)
+- [x] Backup cron on the server (16:30 UTC = 10 PM IST)
 - [ ] Real data check with the client, then the short Gujarati user guide
 
 ## Ideas for later (not planned)

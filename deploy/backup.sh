@@ -7,7 +7,7 @@ cd "$(dirname "$0")"                                  # ~/caterers (docker-compo
 DIR="$HOME/caterers/backups"
 REMOTE="${BACKUP_REMOTE:-gdrive:DeepakCaterers/backups}"
 LATEST="caterers_latest.dump"   # only this one file is kept on Drive, replaced every night
-KEEP_LOCAL_DAYS=7               # dated copies stay on the server (not on Drive)
+KEEP_LOCAL=2                    # newest dated copies kept on the server (not on Drive)
 
 mkdir -p "$DIR"
 file="$DIR/caterers_$(TZ=Asia/Kolkata date +%Y-%m-%d_%H%M).dump"
@@ -24,6 +24,7 @@ export RCLONE_DRIVE_USE_TRASH=false
 rclone copyto "$file" "$REMOTE/$LATEST.new"
 rclone moveto "$REMOTE/$LATEST.new" "$REMOTE/$LATEST"
 rclone delete --exclude "$LATEST" "$REMOTE"     # remove anything else (e.g. older dated copies)
-find "$DIR" -name 'caterers_*.dump' -mtime +"$KEEP_LOCAL_DAYS" -delete
+# keep only the newest $KEEP_LOCAL copies on the server (names sort by date)
+ls -1 "$DIR"/caterers_*.dump | sort -r | tail -n +"$((KEEP_LOCAL + 1))" | xargs -r rm -f
 
 echo "$(date -Is) backup ok: $(basename "$file") ($(du -h "$file" | cut -f1))"

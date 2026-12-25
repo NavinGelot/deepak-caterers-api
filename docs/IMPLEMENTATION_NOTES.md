@@ -100,6 +100,7 @@ Status of chunks: [CHECKLIST.md](CHECKLIST.md). Live setup: [OPERATIONS.md](OPER
   - Both dishes of an "A / B" choice are counted. **No consumption-factor reduction** (always full quantity).
   - Result also lists dishes without recipe and materials without rate.
 - Endpoints: `/units`, `/material-groups`, `/suppliers`, `/products` (+ `/{id}/rates`), `GET/PUT /items/{itemId}/recipe`, `GET /recipes`, `GET /orders/{id}/requirements`.
+- **Suppliers are hidden** (owner doesn't need them): no page, field or column on the website, not on the purchase list PDF. The table, `product.supplier_id` and `/suppliers` stay; the website sends a saved `supplierId` back unchanged.
 - Kitchen sheet PDF: `GET /orders/{id}/kitchen-sheet?lang=gu` (`kitchen.html`, Gujarati default; below 1 kg/L shown in g/ml).
 - Web: `admin/inventory/*`, `admin/items/RecipeEditorPage.tsx`, `builder/MaterialsPage.tsx`.
 - Hand-checked example in `RequirementApiTest` javadoc – keep it passing when touching the calculator.
@@ -107,7 +108,7 @@ Status of chunks: [CHECKLIST.md](CHECKLIST.md). Live setup: [OPERATIONS.md](OPER
 ## Chunk 6 – Purchase list (stock dropped)
 
 - Decision: **no stock keeping** (no stock in/out, no low-stock alerts, no actual consumption).
-- `GET /orders/{id}/purchase-list?lang=gu&prices=true|false` → PDF (`purchase.html`), grouped by material group, quantity, packs, supplier; with prices adds rate, cost and total (Indian digit grouping).
+- `GET /orders/{id}/purchase-list?lang=gu&prices=true|false` → PDF (`purchase.html`), grouped by material group, quantity, packs; with prices adds rate, cost and total (Indian digit grouping).
 - Web: buttons on the Raw materials page; language buttons apply to both downloads.
 
 ## Chunk 7 – Reports (kept simple)

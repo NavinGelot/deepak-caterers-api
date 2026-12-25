@@ -149,3 +149,16 @@ The plan changed from requirements §6.3 (S3 + CloudFront) to a cheaper, simpler
 - Backup: `deploy/backup.sh` (cron 16:30 UTC = 10 PM IST) → `pg_dump -Fc` → `rclone` to `gdrive:DeepakCaterers/backups`
   (scope `drive.file`): one file `caterers_latest.dump` on Drive (upload as `.new`, then swap), 2 newest dated copies locally. Restore with `pg_restore --clean --if-exists` (deploy/README.md). The AWS Free plan ends after 6 months – move to
   the Paid plan (or export data) before then.
+
+## Landing page & inquiries (after go-live)
+
+- Public page `/` on the website (Photo wall design) with an inquiry form: name (optional), mobile, "What is it for?".
+- Public API, **no login** (`SecurityConfig` permits exactly these two): `GET /api/v1/public/function-types` (visible function
+  types, names only) and `POST /api/v1/public/inquiries`. Package `inquiry`, table `inquiry` (V13).
+  - Mobile is stored as 10 digits (+91, 0, spaces and Gujarati / Hindi digits are accepted): `BAD_MOBILE`.
+  - Spam limit in memory (`InquiryLimiter`): 10 per address and hour, 200 per day in total: 429 `TOO_MANY_INQUIRIES`.
+  - The occasion's names are copied to the inquiry, so renaming or deleting a function type doesn't change it.
+- After login: `GET /api/v1/inquiries?status=`, `GET /inquiries/new-count`, `PUT /inquiries/{id}/status` (NEW / CALLED), `DELETE`.
+- Web: `features/landing/LandingPage.tsx`, `features/builder/InquiriesPage.tsx` (tab next to Orders, with the number of new ones).
+  Public calls use `publicApi` (no token), so an expired login can't break the form. When the server is off at night the form
+  asks the visitor to call.

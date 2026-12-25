@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Purchase list: every raw material the order needs with quantity, packs and supplier, grouped by
+  Purchase list: every raw material the order needs with quantity and packs, grouped by
   material group; with prices optionally (rate, cost, total). Sets window.menuReady when done.
 -->
 <html>
@@ -23,7 +23,6 @@
   td { border-bottom: 0.2mm solid #ddd; padding: 1.2mm 1.5mm; vertical-align: top; }
   .r { text-align: right; white-space: nowrap; }
   td.q { font-weight: 700; }
-  td.sup { font-size: 9.5pt; color: #444; }
   td.tick { width: 8mm; border-left: 0.2mm solid #ddd; }
   tr { break-inside: avoid; }
   .group td { background: #FAF5EF; font-weight: 700; color: #532E0E; border-bottom: 0.3mm solid #c9b7a5; padding-top: 2mm; }
@@ -54,10 +53,10 @@ function render() {
   document.body.append(h);
 
   const w = LIST.words;
-  const cols = LIST.prices ? 8 : 6;
+  const cols = LIST.prices ? 7 : 5;
   const t = el('table');
   const head = el('tr');
-  head.append(el('th', null, '#'), el('th', null, w.rawMaterial), el('th', 'r', w.qty), el('th', 'r', w.packs), el('th', null, w.supplier));
+  head.append(el('th', null, '#'), el('th', null, w.rawMaterial), el('th', 'r', w.qty), el('th', 'r', w.packs));
   if (LIST.prices) head.append(el('th', 'r', w.rate), el('th', 'r', w.cost));
   head.append(el('th', null, '✓'));
   const thead = el('thead'); thead.append(head); t.append(thead);
@@ -69,7 +68,7 @@ function render() {
       continue;
     }
     const tr = el('tr');
-    tr.append(el('td', null, String(++n)), el('td', null, r.name), el('td', 'r q', r.qty), el('td', 'r', r.packs || ''), el('td', 'sup', r.supplier || ''));
+    tr.append(el('td', null, String(++n)), el('td', null, r.name), el('td', 'r q', r.qty), el('td', 'r', r.packs || ''));
     if (LIST.prices) tr.append(el('td', 'r', r.rate || '—'), el('td', 'r', r.cost || '—'));
     tr.append(el('td', 'tick'));
     body.append(tr);

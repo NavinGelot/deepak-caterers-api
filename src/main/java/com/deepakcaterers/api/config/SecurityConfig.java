@@ -36,7 +36,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Stateless JWT security. Only login, health and (dev) API docs are public;
+ * Stateless JWT security. Only login, the landing page's inquiry form,
+ * health and (dev) API docs are public;
  * everything else needs "Authorization: Bearer &lt;token&gt;". No roles.
  */
 @Configuration
@@ -52,6 +53,9 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                // landing page: occasion list and "send inquiry", nothing else
+                .requestMatchers(HttpMethod.GET, "/api/v1/public/function-types").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/public/inquiries").permitAll()
                 .requestMatchers("/api/actuator/health/**").permitAll()
                 .requestMatchers("/api/docs/**", "/api/swagger-ui/**", "/api/swagger-ui.html").permitAll()
                 .requestMatchers("/error").permitAll()

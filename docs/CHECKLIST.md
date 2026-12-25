@@ -54,8 +54,14 @@ Still to do:
 - [ ] Before ~June 2027: Free plan account closes after 6 months → upgrade to Paid plan or move
 - [ ] Real data check with the client, then the short Gujarati user guide
 
+## After go-live
+
+- [x] Public landing page with inquiry form, Inquiries page in the app
+- [x] Suppliers hidden in the app and on the purchase list (table, `product.supplier_id` and `/suppliers` API kept)
+
 ## Ideas for later (not planned)
 
+- SMS / WhatsApp alert for new inquiries
 - Combined purchase list for several orders
 - Count only one dish of an "A / B" choice in raw materials
 - Cost-per-plate and rate-trend reports, Excel export

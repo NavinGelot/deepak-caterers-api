@@ -57,7 +57,7 @@ Still to do:
 ## After go-live
 
 - [x] Public landing page with inquiry form, Inquiries page in the app
-- [ ] Remove suppliers (owner thinks they aren't needed – decide how)
+- [x] Suppliers hidden in the app and on the purchase list (table, `product.supplier_id` and `/suppliers` API kept)
 
 ## Ideas for later (not planned)
 

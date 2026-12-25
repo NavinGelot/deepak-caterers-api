@@ -2,8 +2,6 @@ package com.deepakcaterers.api.pdf;
 
 import com.deepakcaterers.api.inventory.MaterialGroup;
 import com.deepakcaterers.api.inventory.MaterialGroupRepository;
-import com.deepakcaterers.api.inventory.Supplier;
-import com.deepakcaterers.api.inventory.SupplierRepository;
 import com.deepakcaterers.api.inventory.Unit;
 import com.deepakcaterers.api.inventory.UnitRepository;
 import com.deepakcaterers.api.order.OrderDtos.FunctionResponse;
@@ -34,7 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Purchase list PDF of an order: the "whole order" raw materials (quantity, packs, supplier),
+ * Purchase list PDF of an order: the "whole order" raw materials (quantity, packs),
  * grouped by material group, optionally with rate, cost and total. No stock is taken into account.
  */
 @Service
@@ -47,7 +45,6 @@ public class PurchaseListService {
     private final RequirementService requirements;
     private final UnitRepository units;
     private final MaterialGroupRepository groups;
-    private final SupplierRepository suppliers;
     private final MenuPagesRenderer renderer;
     private final Clock clock;
 
@@ -55,17 +52,17 @@ public class PurchaseListService {
                  String printed, Words words, List<Row> rows, String totalCost, List<String> notes) {
     }
 
-    record Words(String rawMaterial, String qty, String packs, String supplier, String rate, String cost, String total) {
+    record Words(String rawMaterial, String qty, String packs, String rate, String cost, String total) {
     }
 
     /** A raw material row, or a group heading row when {@code group} is set. */
-    record Row(String group, String name, String qty, String packs, String supplier, String rate, String cost) {
+    record Row(String group, String name, String qty, String packs, String rate, String cost) {
     }
 
     private static final Map<PdfLanguage, Words> WORDS = Map.of(
-            PdfLanguage.GU, new Words("કાચો માલ", "જથ્થો", "પેક", "સપ્લાયર", "ભાવ", "રકમ", "કુલ અંદાજિત ખર્ચ"),
-            PdfLanguage.HI, new Words("कच्चा माल", "मात्रा", "पैक", "सप्लायर", "भाव", "रकम", "कुल अनुमानित खर्च"),
-            PdfLanguage.EN, new Words("Raw material", "Quantity", "Packs", "Supplier", "Rate", "Cost", "Estimated total"));
+            PdfLanguage.GU, new Words("કાચો માલ", "જથ્થો", "પેક", "ભાવ", "રકમ", "કુલ અંદાજિત ખર્ચ"),
+            PdfLanguage.HI, new Words("कच्चा माल", "मात्रा", "पैक", "भाव", "रकम", "कुल अनुमानित खर्च"),
+            PdfLanguage.EN, new Words("Raw material", "Quantity", "Packs", "Rate", "Cost", "Estimated total"));
     private static final Map<PdfLanguage, String> TITLE = Map.of(
             PdfLanguage.GU, "ખરીદી યાદી", PdfLanguage.HI, "खरीद सूची", PdfLanguage.EN, "Purchase list");
     private static final Map<PdfLanguage, String> NO_RECIPE = Map.of(
@@ -92,7 +89,6 @@ public class PurchaseListService {
         Map<Long, Unit> unitById = units.findAll().stream().collect(Collectors.toMap(Unit::getId, Function.identity()));
         Map<String, Unit> unitByCode = unitById.values().stream().collect(Collectors.toMap(Unit::getCode, Function.identity()));
         Map<Long, MaterialGroup> groupById = groups.findAll().stream().collect(Collectors.toMap(MaterialGroup::getId, Function.identity()));
-        Map<Long, String> supplierName = suppliers.findAll().stream().collect(Collectors.toMap(Supplier::getId, Supplier::getName));
 
         List<Row> rows = new ArrayList<>();
         Long lastGroup = -1L;
@@ -100,7 +96,7 @@ public class PurchaseListService {
             if (!Objects.equals(m.groupId(), lastGroup)) {
                 MaterialGroup g = m.groupId() == null ? null : groupById.get(m.groupId());
                 rows.add(new Row(g == null ? "—" : lang.pick(new Names(g.getNameGu(), g.getNameHi(), g.getNameEn())),
-                        null, null, null, null, null, null));
+                        null, null, null, null, null));
                 lastGroup = m.groupId();
             }
             String packs = m.packs() == null ? "" : m.packs() + " " + KitchenSheetService.unitName(unitById.get(m.purchaseUnitId()), lang);
@@ -108,7 +104,7 @@ public class PurchaseListService {
             String rate = !prices || m.rate() == null ? null : money(m.rate()) + " / " + KitchenSheetService.unitName(base, lang);
             String cost = !prices || m.cost() == null ? null : money(m.cost().setScale(0, RoundingMode.HALF_UP));
             rows.add(new Row(null, KitchenSheetService.name(m, lang), KitchenSheetService.qty(m, unitById, unitByCode, lang),
-                    packs, m.supplierId() == null ? null : supplierName.get(m.supplierId()), rate, cost));
+                    packs, rate, cost));
         }
 
         List<LocalDate> dates = order.functions().stream().map(FunctionResponse::date).filter(Objects::nonNull)
